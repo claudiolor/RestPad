@@ -56,10 +56,6 @@ test('creates, sends, versions and persists a local request with environments', 
     const requestTabs = page.getByRole('navigation', { name: 'Request sections' });
     await requestTabs.getByRole('button', { name: 'Body', exact: true }).click();
     await page.getByLabel('Raw request body').fill('{"iteration":1}');
-    await page.getByRole('button', { name: 'Headers', exact: true }).click();
-    await page.getByRole('button', { name: '+ Add', exact: true }).click();
-    await page.getByLabel('Headers 1 key').fill('Authorization');
-    await page.getByLabel('Headers 1 value').fill('Bearer {{apiToken}}');
     await page.evaluate(async () => {
       const restClient = (window as unknown as { restClient: RestClientApi }).restClient;
       const workspace = await restClient.getWorkspace();
@@ -68,6 +64,15 @@ test('creates, sends, versions and persists a local request with environments', 
         id: 'e2e-secret', key: 'apiToken', kind: 'secret', enabled: true, providerId: 'test', reference: 'e2e-reference',
       }] });
     });
+    await page.locator('.collection-group > summary').hover();
+    await page.getByRole('button', { name: 'Edit authentication for Local API' }).click();
+    await expect(page.getByLabel('Auth type').locator('option[value="inherit"]')).toHaveCount(0);
+    await page.getByLabel('Auth type').selectOption('bearer');
+    await page.getByLabel('Bearer token').fill('{{apiToken}}');
+    await page.getByRole('button', { name: 'Save authentication' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await requestTabs.getByRole('button', { name: 'Auth', exact: true }).click();
+    await expect(page.getByLabel('Auth type')).toHaveValue('inherit');
     await page.getByRole('button', { name: /^Save ⌘S$/ }).click();
     await expect(page.getByText('Unsaved changes')).toHaveCount(0);
     await page.getByRole('button', { name: /Send/ }).click();
@@ -94,6 +99,11 @@ test('creates, sends, versions and persists a local request with environments', 
     await relaunched.page.getByRole('button', { name: /Echo/ }).click();
     await relaunched.page.getByRole('button', { name: /Versions/ }).click();
     await expect(relaunched.page.getByText('Release body', { exact: true })).toBeVisible();
+    await relaunched.page.locator('.collection-group > summary').hover();
+    await relaunched.page.getByRole('button', { name: 'Edit authentication for Local API' }).click();
+    await expect(relaunched.page.getByLabel('Auth type')).toHaveValue('bearer');
+    await expect(relaunched.page.getByLabel('Bearer token')).toHaveValue('{{apiToken}}');
+    await relaunched.page.getByRole('button', { name: 'Close dialog' }).click();
     expect(await relaunched.page.getByLabel('ENVIRONMENT', { exact: true }).inputValue()).not.toBe('');
   } finally {
     if (application) await application.close();

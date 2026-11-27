@@ -1,5 +1,6 @@
 import type {
   AppSettings,
+  AuthConfig,
   BodyConfig,
   BodyVersion,
   Collection,
@@ -20,6 +21,7 @@ export interface RestClientApi {
   createFolder(collectionId: string, parentFolderId: string | null, name: string): Promise<FolderNode>;
   createRequest(collectionId: string, parentFolderId: string | null, name: string): Promise<RequestDefinition>;
   renameCollection(collectionId: string, name: string): Promise<void>;
+  updateParentAuth(collectionId: string, folderId: string | null, auth: AuthConfig): Promise<void>;
   renameNode(collectionId: string, nodeId: string, name: string): Promise<void>;
   deleteNode(collectionId: string, nodeId: string): Promise<void>;
   deleteCollection(collectionId: string): Promise<void>;
@@ -44,6 +46,7 @@ export const IpcChannels = {
   createFolder: 'folders:create',
   createRequest: 'requests:create',
   renameCollection: 'collections:rename',
+  updateParentAuth: 'parents:auth:update',
   renameNode: 'nodes:rename',
   deleteNode: 'nodes:delete',
   deleteCollection: 'collections:delete',

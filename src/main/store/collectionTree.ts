@@ -60,6 +60,22 @@ export function removeNode(items: CollectionNode[], nodeId: string): CollectionN
   return undefined;
 }
 
+export function setParentAuth(collection: Collection, folderId: string | null, auth: AuthConfig): void {
+  if (folderId === null) {
+    if (auth.type === 'inherit') throw new Error('Collection authentication cannot inherit from a parent.');
+    collection.auth = structuredClone(auth);
+    return;
+  }
+  let found = false;
+  walkNodes(collection.items, (node) => {
+    if (node.kind === 'folder' && node.id === folderId) {
+      node.auth = structuredClone(auth);
+      found = true;
+    }
+  });
+  if (!found) throw new Error('Folder not found.');
+}
+
 export function replaceRequest(collection: Collection, request: RequestDefinition): boolean {
   let replaced = false;
   walkNodes(collection.items, (node) => {

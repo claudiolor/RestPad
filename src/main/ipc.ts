@@ -1,6 +1,6 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { readFile } from 'node:fs/promises';
-import type { AppSettings, BodyConfig, Environment, RequestDefinition, SendRequestInput, WorkspaceSnapshot } from '../shared/models';
+import type { AppSettings, AuthConfig, BodyConfig, Environment, RequestDefinition, SendRequestInput, WorkspaceSnapshot } from '../shared/models';
 import { createDefaultEnvironment, createDefaultRequest, newId } from '../shared/models';
 import { IpcChannels } from '../shared/ipc';
 import { BodyHistoryService } from './history/bodyHistoryService';
@@ -8,7 +8,7 @@ import { importPostmanCollection } from './importers/postmanCollection';
 import { importPostmanEnvironment } from './importers/postmanEnvironment';
 import { RequestController } from './requests/requestController';
 import type { SecretProviderRegistry } from './secrets/registry';
-import { appendNode, collectRequestIds, findRequest, removeNode, renameNode, replaceRequest } from './store/collectionTree';
+import { appendNode, collectRequestIds, findRequest, removeNode, renameNode, replaceRequest, setParentAuth } from './store/collectionTree';
 import type { WorkspaceStore } from './store/workspaceStore';
 
 const nonEmptyName = (name: string, kind: string): string => {
@@ -36,6 +36,13 @@ export function registerIpc(
   }));
   handle(IpcChannels.renameCollection, (_event, collectionId: string, name: string) => store.locked('collections', async () => {
     await store.collections.update((collections) => collections.map((collection) => collection.id === collectionId ? { ...collection, name: nonEmptyName(name, 'Collection') } : collection));
+  }));
+  handle(IpcChannels.updateParentAuth, (_event, collectionId: string, folderId: string | null, auth: AuthConfig) => store.locked('collections', async () => {
+    const collections = await store.collections.read();
+    const collection = collections.find((candidate) => candidate.id === collectionId);
+    if (!collection) throw new Error('Collection not found.');
+    setParentAuth(collection, folderId, auth);
+    await store.collections.write(collections);
   }));
   handle(IpcChannels.createFolder, (_event, collectionId: string, parentFolderId: string | null, name: string) => store.locked('collections', async () => {
     const collections = await store.collections.read();

@@ -60,6 +60,16 @@ Use **Manage environments** to add text or secret variables. Every environment i
 
 Only the provider ID and `op://` reference are stored. Resolved values remain in Electron's main process for the request, are not cached between requests, and are never returned to the renderer as environment values. The authenticated SDK client may remain in main-process memory for its authorized session.
 
+## Configure parent authentication
+
+Hover a collection or folder in the sidebar (or focus its row with the keyboard) and click the key action labeled **Edit authentication for …**.
+
+- Collections support No Auth, Basic, Bearer, and API-key authentication. They cannot inherit.
+- Folders support the same types plus **Inherit from parent**. Unset folders inherit by default.
+- Leave a request's **Auth** tab on **Inherit from parent** to use the nearest non-inherited folder, then an outer folder, then the collection. Choose an explicit type on a request to override every parent.
+
+Changing parent auth affects subsequent sends; it does not modify request body versions. Parent values are ordinary local collection fields, so use environment secret references for provider-backed credentials.
+
 ## Body versions
 
 Press **Cmd+S** or click **Save** to save a request and append an automatic body snapshot. Set the automatic retention count to 0–100 in **Settings**; the default is 5. Retention applies on subsequent automatic saves.

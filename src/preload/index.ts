@@ -8,6 +8,7 @@ const api: RestClientApi = {
   createFolder: (collectionId, parentFolderId, name) => ipcRenderer.invoke(IpcChannels.createFolder, collectionId, parentFolderId, name),
   createRequest: (collectionId, parentFolderId, name) => ipcRenderer.invoke(IpcChannels.createRequest, collectionId, parentFolderId, name),
   renameCollection: (collectionId, name) => ipcRenderer.invoke(IpcChannels.renameCollection, collectionId, name),
+  updateParentAuth: (collectionId, folderId, auth) => ipcRenderer.invoke(IpcChannels.updateParentAuth, collectionId, folderId, auth),
   renameNode: (collectionId, nodeId, name) => ipcRenderer.invoke(IpcChannels.renameNode, collectionId, nodeId, name),
   deleteNode: (collectionId, nodeId) => ipcRenderer.invoke(IpcChannels.deleteNode, collectionId, nodeId),
   deleteCollection: (collectionId) => ipcRenderer.invoke(IpcChannels.deleteCollection, collectionId),

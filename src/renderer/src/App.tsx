@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import type { AppSettings, CollectionNode, Environment, ImportKind } from '../../shared/models';
+import type { AppSettings, AuthConfig, CollectionNode, Environment, ImportKind } from '../../shared/models';
 import { getClient } from './api/client';
 import { Dialog } from './components/Dialog';
 import { EnvironmentManager } from './components/EnvironmentManager';
+import { ParentAuthDialog } from './components/ParentAuthDialog';
 import { RequestEditor } from './components/RequestEditor';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Sidebar } from './components/Sidebar';
@@ -20,6 +21,7 @@ export default function App() {
   const [nameOperation, setNameOperation] = useState<NameOperation | null>(null);
   const [environmentsOpen, setEnvironmentsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [parentAuth, setParentAuth] = useState<{ collectionId: string; folderId: string | null; name: string; auth: AuthConfig | undefined } | null>(null);
   const [notice, setNotice] = useState<{ title: string; messages: string[] } | null>(null);
   const showError = (message: string) => setNotice({ title: 'Something went wrong', messages: [message] });
   const runAndRefresh = async (operation: () => Promise<void>) => { await operation(); await app.refresh(); };
@@ -71,6 +73,7 @@ export default function App() {
         if (!collection || !window.confirm(`Delete collection “${collection.name}” and all request body history?`)) return;
         void runAndRefresh(async () => { await getClient().deleteCollection(collectionId); }).then(() => { if (app.collectionId === collectionId) app.selectRequest(null); }).catch((error) => showError((error as Error).message));
       },
+      onEditAuth: (collectionId, parent) => setParentAuth({ collectionId, folderId: 'kind' in parent ? parent.id : null, name: parent.name, auth: parent.auth }),
       onCreateRequest: createRequest, onCreateFolder: createFolder, onRenameNode: renameNode, onDeleteNode: (collectionId, node) => void deleteNode(collectionId, node),
     }} />
     {app.request && app.collectionId ? <RequestEditor request={app.request} collectionId={app.collectionId} environmentId={workspace.settings.activeEnvironmentId} dirty={app.dirty} saving={app.saving} versions={app.versions} automaticLimit={workspace.settings.automaticBodyVersionLimit} onChange={app.updateRequest} onSave={app.saveSelected} onSaveNamed={async (name) => { await app.createNamedVersion(name, app.request!.body); }} onRenameVersion={app.renameVersion} onDeleteVersion={app.deleteVersion} onError={showError} /> : <main className="welcome-screen"><div><span className="brand-mark large">R/</span><h1>A quieter way to call APIs.</h1><p>Local collections, explicit environments, and no account required.</p><div className="feature-list"><span>01</span><p>Select a request from the sidebar, or create a collection to get started.</p></div><div className="feature-list"><span>02</span><p>Use <code>{'{{variable}}'}</code> in URLs, headers, bodies, and auth.</p></div><div className="feature-list"><span>03</span><p>Save often. Your body history stays on this machine.</p></div></div></main>}
@@ -78,6 +81,9 @@ export default function App() {
     {nameOperation && <NameDialog operation={nameOperation} onClose={() => setNameOperation(null)} onError={showError} />}
     {environmentsOpen && <EnvironmentManager environments={workspace.environments} activeEnvironmentId={workspace.settings.activeEnvironmentId} onSave={saveEnvironment} onCreate={async (name) => { const created = await getClient().createEnvironment(name); await app.refresh(); return created; }} onDelete={async (id) => { await getClient().deleteEnvironment(id); await app.refresh(); }} onActivate={selectEnvironment} onClose={() => setEnvironmentsOpen(false)} onError={showError} />}
     {settingsOpen && <SettingsDialog settings={workspace.settings} onSave={saveSettings} onClose={() => setSettingsOpen(false)} onError={showError} />}
+    {parentAuth && <ParentAuthDialog key={`${parentAuth.collectionId}:${parentAuth.folderId ?? 'collection'}`} {...parentAuth} onClose={() => setParentAuth(null)} onError={showError} onSave={async (collectionId, folderId, auth) => {
+      await runAndRefresh(async () => { await getClient().updateParentAuth(collectionId, folderId, auth); });
+    }} />}
   </div>;
 
 }
