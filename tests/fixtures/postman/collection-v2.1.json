@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "Example API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "event": [{ "listen": "test", "script": { "exec": ["throw new Error('must not execute')"] } }],
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Create user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-Enabled", "value": "yes" }, { "key": "X-Disabled", "value": "no", "disabled": true }],
+            "url": { "raw": "{{baseUrl}}/users?verbose=true&old=1", "query": [{ "key": "verbose", "value": "true" }, { "key": "old", "value": "1", "disabled": true }] },
+            "body": { "mode": "raw", "raw": "{\"name\":\"{{name}}\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "basic", "basic": [{ "key": "username", "value": "me" }, { "key": "password", "value": "{{password}}" }] },
+            "url": "https://example.test/login",
+            "body": { "mode": "urlencoded", "urlencoded": [{ "key": "a", "value": "b" }] }
+          }
+        },
+        {
+          "name": "Upload",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "apikey", "apikey": [{ "key": "key", "value": "X-Key" }, { "key": "value", "value": "{{key}}" }, { "key": "in", "value": "header" }] },
+            "url": "https://example.test/upload",
+            "body": { "mode": "formdata", "formdata": [{ "key": "description", "value": "hello" }, { "key": "document", "type": "file", "src": "/secret/path" }] }
+          }
+        },
+        {
+          "name": "Unsupported",
+          "request": { "method": "QUERY", "auth": { "type": "oauth2", "oauth2": [] }, "url": "https://example.test", "body": { "mode": "graphql", "graphql": { "query": "query { viewer }" } } }
+        }
+      ]
+    }
+  ]
+}

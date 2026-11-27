@@ -1,0 +1,22 @@
+appId: dev.restclientui.app
+productName: RestClientUI
+directories:
+  output: release
+files:
+  - out/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - "**/*.node"
+  - "**/*.wasm"
+  - "**/*.dylib"
+  - "**/*.so"
+  - "**/*.dll"
+mac:
+  identity: null
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+npmRebuild: false

@@ -1,0 +1,103 @@
+# RestClientUI
+
+A thin, local-first desktop REST client built with Electron, React, and TypeScript. No account, cloud collection sync, telemetry, or remote Postman script execution.
+
+## Features
+
+- Classic collection/folder sidebar with request methods, URL, params, headers, body, auth, and response sections.
+- Local raw JSON/text, URL-encoded, and text form-data bodies.
+- Inherit, no-auth, basic, bearer, and header/query API-key authentication.
+- Environments with `{{variable}}` substitution in URLs, params, headers, bodies, and auth fields.
+- Pluggable secret references; 1Password desktop authorization through the official JavaScript SDK.
+- Configurable automatic body history (5 versions by default) and indefinitely retained named versions.
+- Postman collection v2.0/v2.1 and environment imports with explicit warnings for unsupported fields.
+- Local response status, headers, body, duration, byte size, and final redirect URL.
+
+## Requirements
+
+- Node.js 22.12+ or another version supported by the pinned `electron-vite` release (Node 24 is recommended).
+- macOS arm64 is the first supported packaging target. The TypeScript architecture is portable, but Windows/Linux are not yet verified.
+- Optional: the 1Password desktop app for secret variables. The `op` CLI is not required.
+
+## Development
+
+```sh
+npm ci
+npm run dev
+```
+
+Useful checks:
+
+```sh
+npm run typecheck
+npm run lint
+npm run test:unit
+npm run test:e2e
+npm run build
+```
+
+End-to-end tests launch the production Electron bundle against a local HTTP server and isolated temporary user data. They do not require a real 1Password account.
+
+## Use environments
+
+Choose an environment in the sidebar, then reference its enabled values as `{{name}}`, for example:
+
+```text
+https://{{host}}/v1/users
+```
+
+The same syntax works in enabled query parameters, headers, bodies, and supported auth fields. Missing or disabled variables stop the request before network I/O.
+
+Use **Manage environments** to add text or secret variables. Every environment is local to the app; changing environments does not overwrite unsaved request drafts.
+
+### 1Password secrets
+
+1. Open and sign in to the 1Password desktop app.
+2. In 1Password, open **Settings → Developer** and enable **Integrate with 1Password SDKs**.
+3. Open RestClientUI **Settings** and enter your 1Password account name (as shown in its sidebar) or account UUID.
+4. Add a secret environment variable with a reference such as `op://Development/API/token`.
+5. Approve RestClientUI in the desktop authorization prompt when resolving a secret. Authorization expires after 10 minutes of inactivity or when 1Password locks.
+
+Only the provider ID and `op://` reference are stored. Resolved values remain in Electron's main process for the request, are not cached between requests, and are never returned to the renderer as environment values. The authenticated SDK client may remain in main-process memory for its authorized session.
+
+## Body versions
+
+Press **Cmd+S** or click **Save** to save a request and append an automatic body snapshot. Set the automatic retention count to 0–100 in **Settings**; the default is 5. Retention applies on subsequent automatic saves.
+
+In **Versions**, save the current draft with a name, rename/delete named versions, or restore any snapshot into the current editor draft. Restoring does not immediately overwrite the saved request—use Save to create a new automatic snapshot. Named versions remain until explicitly deleted.
+
+## Local data
+
+Normal macOS data lives under:
+
+```text
+~/Library/Application Support/RestClientUI/workspace/
+```
+
+Collections, environments, settings, and per-request history are separate JSON documents. Updates use same-directory temporary files and atomic renames. Secret environment entries are schema-checked to reject accidental plaintext values. Never treat the whole workspace as encrypted storage: ordinary text variables and request fields are not encrypted.
+
+## Postman compatibility
+
+Import from the sidebar. Collections and environments are additive and selected through native file dialogs; files are not uploaded.
+
+See [Postman compatibility](docs/postman-compatibility.md) for the exact supported mappings and ignored features. Postman scripts are never executed.
+
+## Package for macOS
+
+```sh
+npm run package:mac
+```
+
+Unsigned arm64 DMG and ZIP artifacts are written to `release/`. Verify the actual packaged app and external SDK loading without an authorization prompt:
+
+```sh
+RESTCLIENTUI_PACKAGED_PATH="$PWD/release/mac-arm64/RestClientUI.app/Contents/MacOS/RestClientUI" npm run test:packaged
+```
+
+Developer signing, notarization, auto-update, and Windows/Linux installers are intentionally out of scope for this first release. An unsigned local build is suitable for development, not broad distribution.
+
+## More documentation
+
+- [Architecture](docs/architecture.md)
+- [Secret provider extension guide](docs/secret-providers.md)
+- [Postman compatibility](docs/postman-compatibility.md)

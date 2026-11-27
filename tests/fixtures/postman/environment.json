@@ -1,0 +1,9 @@
+{
+  "name": "Development",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "default", "enabled": true },
+    { "key": "token", "value": "op://Development/API/token", "type": "secret", "enabled": true },
+    { "key": "oldSecret", "value": "DO_NOT_PERSIST", "type": "secret", "enabled": true },
+    { "key": "disabled", "value": "disabled", "type": "default", "enabled": false }
+  ]
+}
