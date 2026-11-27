@@ -70,6 +70,21 @@ Click the **⋯** menu beside a collection or folder, then choose **Edit authent
 
 Changing parent auth affects subsequent sends; it does not modify request body versions. Parent values are ordinary local collection fields, so use environment secret references for provider-backed credentials.
 
+## JSON body editor
+
+Set **Body type → Raw** and **Format → JSON** to use the CodeMirror editor with syntax highlighting, bracket matching, line wrapping, and JSONC (`//` and `/* */`) support. Plain text continues to use the basic text area.
+
+Editor actions are available from the toolbar and keyboard:
+
+| Action | macOS | Other platforms |
+| --- | --- | --- |
+| Toggle comment/uncomment on selected lines | `Cmd+/` | `Ctrl+/` |
+| Format JSON/JSONC | `Cmd+Shift+F` | `Ctrl+Shift+F` |
+
+Comments appear in muted gray italics. Formatting uses two-space indentation, preserves comments, and accepts trailing commas. Invalid JSON/JSONC produces an inline error without changing the document. Repeating a format that makes no changes does not create an editor change event.
+
+**Before sending, comments are removed and the remaining body must be valid strict JSON.** Requests containing trailing commas or other invalid JSON stop before network I/O with an error; they are not sent as `application/json`. Comment removal happens before environment interpolation, so placeholders used only inside comments are not resolved. Saved versions keep the original comments.
+
 ## Body versions
 
 Press **Cmd+S** or click **Save** to save a request and append an automatic body snapshot. Set the automatic retention count to 0–100 in **Settings**; the default is 5. Retention applies on subsequent automatic saves.

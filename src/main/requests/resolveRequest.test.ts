@@ -52,6 +52,13 @@ describe('request resolution', () => {
     expect(form.get('token')).toBe('s3cr3t');
   });
 
+  it('removes JSON comments before interpolation and sends strict JSON', async () => {
+    const commented = { ...request, body: { kind: 'raw' as const, language: 'json' as const, content: '{"token":"{{token}}" /* {{missingSecret}} */}' } };
+    const resolved = await resolveRequest(collection, commented, environment, registry());
+    expect(JSON.parse(resolved.body as string)).toEqual({ token: 's3cr3t' });
+    await expect(resolveRequest(collection, { ...request, body: { kind: 'raw', language: 'json', content: '{"broken": {{token}},}' } }, environment, registry())).rejects.toThrow('invalid after removing comments');
+  });
+
   it('rejects unsupported final protocols', async () => {
     const insecure = { ...request, url: 'file://{{host}}/secret' };
     await expect(resolveRequest(collection, insecure, environment, registry())).rejects.toThrow('Only HTTP and HTTPS');

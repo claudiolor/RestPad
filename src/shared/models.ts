@@ -126,7 +126,7 @@ export interface HttpSuccess {
 export interface HttpFailure {
   ok: false;
   error: string;
-  code: 'INVALID_URL' | 'MISSING_VARIABLE' | 'SECRET_ERROR' | 'CANCELLED' | 'NETWORK_ERROR';
+  code: 'INVALID_URL' | 'INVALID_BODY' | 'MISSING_VARIABLE' | 'SECRET_ERROR' | 'CANCELLED' | 'NETWORK_ERROR';
 }
 
 export type SendRequestResult = HttpSuccess | HttpFailure;

@@ -4,6 +4,7 @@ import { MissingVariableError } from './interpolate';
 import { SecretResolutionError } from '../secrets/types';
 import type { WorkspaceStore } from '../store/workspaceStore';
 import { executeHttpRequest } from './httpClient';
+import { InvalidJsonBodyError } from './jsonBody';
 import { resolveRequest } from './resolveRequest';
 
 export class RequestController {
@@ -29,6 +30,7 @@ export class RequestController {
     } catch (error) {
       if (abortController.signal.aborted) return { ok: false, code: 'CANCELLED', error: 'Request cancelled.' };
       if (error instanceof MissingVariableError) return { ok: false, code: 'MISSING_VARIABLE', error: error.message };
+      if (error instanceof InvalidJsonBodyError) return { ok: false, code: 'INVALID_BODY', error: error.message };
       if (error instanceof SecretResolutionError || (error instanceof Error && error.message.startsWith('Unknown secret provider'))) {
         return { ok: false, code: 'SECRET_ERROR', error: error.message };
       }

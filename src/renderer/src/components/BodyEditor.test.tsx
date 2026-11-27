@@ -6,11 +6,11 @@ import { BodyEditor } from './BodyEditor';
 import { BodyVersionsPanel } from './BodyVersionsPanel';
 
 describe('BodyEditor', () => {
-  it('edits raw content and changes body types', () => {
+  it('edits raw content and changes body types', async () => {
     const onChange = vi.fn();
     const { rerender } = render(<BodyEditor body={{ kind: 'raw', content: '{"one":1}', language: 'json' }} onChange={onChange} />);
-    fireEvent.change(screen.getByLabelText('Raw request body'), { target: { value: '{"two":2}' } });
-    expect(onChange).toHaveBeenLastCalledWith({ kind: 'raw', content: '{"two":2}', language: 'json' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Format JSON' }));
+    expect(onChange).toHaveBeenLastCalledWith({ kind: 'raw', content: '{\n  "one": 1\n}', language: 'json' });
     fireEvent.change(screen.getByLabelText('Body type'), { target: { value: 'urlencoded' } });
     expect(onChange).toHaveBeenLastCalledWith({ kind: 'urlencoded', entries: [] });
     rerender(<BodyEditor body={{ kind: 'urlencoded', entries: [{ id: 'field', key: 'a', value: 'b', enabled: true }] }} onChange={onChange} />);

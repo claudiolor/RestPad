@@ -121,6 +121,24 @@ kbd { font-size: 8px; font-family: inherit; color: #8b929e; padding-left: 8px; }
 .body-toolbar select { padding: 4px 8px; min-height: 29px; font-size: 11px; }
 .body-textarea { width: 100%; min-height: 160px; height: calc(100% - 42px); resize: vertical; line-height: 1.6; font-size: 12px; tab-size: 2; }
 .body-editor { height: 100%; }
+.json-editor-group { display: flex; flex-direction: column; gap: 7px; height: calc(100% - 42px); min-height: 250px; }
+.json-editor-actions { display: flex; align-items: center; gap: 6px; }
+.json-editor-actions button { padding: 4px 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-raised); color: #bcc3cf; font-size: 10px; }
+.json-editor-actions button:hover { background: #292e37; border-color: #46505d; }
+.json-editor-actions kbd { margin-left: 4px; padding-left: 5px; }
+.jsonc-hint { margin-left: auto; color: #697383; font-size: 9px; }
+.code-editor-shell { flex: 1; min-height: 200px; overflow: hidden; border: 1px solid var(--border); border-radius: 6px; background: #101319; }
+.code-editor-shell .cm-editor { height: 100%; background: transparent; color: var(--text); font-size: 12px; }
+.code-editor-shell .cm-scroller { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; line-height: 1.6; }
+.code-editor-shell .cm-content { padding: 8px 0; caret-color: var(--accent); }
+.code-editor-shell .cm-gutters { background: #14171d; color: #566171; border-right: 1px solid #242933; }
+.code-editor-shell .cm-activeLine, .code-editor-shell .cm-activeLineGutter { background: #b6f36b0a; }
+.code-editor-shell .cm-selectionBackground, .code-editor-shell .cm-content ::selection { background: #36522699 !important; }
+.code-editor-shell .cm-cursor { border-left-color: var(--accent); }
+.code-editor-shell .cm-tooltip, .code-editor-shell .cm-panels { background: #1b1f26; color: var(--text); border-color: var(--border) !important; }
+.code-editor-shell .cm-placeholder { color: #596271; }
+.code-editor-shell .cm-json-comment, .code-editor-shell .cm-json-comment * { color: #717b89 !important; font-style: italic; }
+.editor-format-error { margin: 0; color: var(--red); font-size: 10px; }
 .form-stack { display: flex; flex-direction: column; gap: 15px; }
 .form-stack label, .environment-name-row label { display: flex; flex-direction: column; gap: 6px; color: #a9afbb; font-size: 11px; }
 .two-column-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

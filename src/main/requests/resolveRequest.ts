@@ -1,6 +1,7 @@
 import type { Collection, Environment, RequestDefinition } from '../../shared/models';
 import type { SecretProviderRegistry } from '../secrets/registry';
 import { effectiveAuth } from '../store/collectionTree';
+import { strictJsonForRequest, withoutJsonComments } from './jsonBody';
 import { environmentResolver, interpolate } from './interpolate';
 
 export interface ResolvedRequest {
@@ -46,7 +47,9 @@ export async function resolveRequest(
 
   let body: ResolvedRequest['body'];
   if (request.body.kind === 'raw' && request.method !== 'GET' && request.method !== 'HEAD') {
-    body = await replace(request.body.content);
+    const source = request.body.language === 'json' ? withoutJsonComments(request.body.content) : request.body.content;
+    const interpolated = await replace(source);
+    body = request.body.language === 'json' ? strictJsonForRequest(interpolated) : interpolated;
     if (request.body.language === 'json' && !Object.keys(headers).some((key) => key.toLowerCase() === 'content-type')) {
       headers['Content-Type'] = 'application/json';
     }

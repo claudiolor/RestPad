@@ -62,7 +62,23 @@ test('creates, sends, versions and persists a local request with environments', 
     await page.getByLabel('HTTP method').selectOption('POST');
     const requestTabs = page.getByRole('navigation', { name: 'Request sections' });
     await requestTabs.getByRole('button', { name: 'Body', exact: true }).click();
-    await page.getByLabel('Raw request body').fill('{"iteration":1}');
+    const rawBody = page.getByLabel('Raw request body');
+    await rawBody.fill('{"one":1}');
+    const propertyColor = await rawBody.locator('span').filter({ hasText: /^"one"$/ }).first().evaluate((element) => getComputedStyle(element).color);
+    expect(propertyColor).toBe('rgb(182, 243, 107)');
+    await rawBody.press('Meta+/');
+    await expect(rawBody).toContainText('// {"one":1}');
+    const commentStyles = await rawBody.locator('.cm-line').first().locator('span').evaluateAll((elements) => elements.map((element) => {
+      const style = getComputedStyle(element);
+      return { text: element.textContent, color: style.color, fontStyle: style.fontStyle };
+    }));
+    expect(commentStyles.every((style) => style.color === 'rgb(113, 123, 137)' && style.fontStyle === 'italic')).toBe(true);
+    expect(commentStyles.map((style) => style.text).join('')).toContain('{"one":1}');
+    await rawBody.press('Meta+/');
+    await expect(rawBody).toContainText('{"one":1}');
+    await rawBody.press('Meta+Shift+F');
+    await expect(rawBody).toContainText('"one": 1');
+    await rawBody.fill('{"iteration":1}');
     await page.evaluate(async () => {
       const restClient = (window as unknown as { restClient: RestClientApi }).restClient;
       const workspace = await restClient.getWorkspace();
@@ -87,7 +103,7 @@ test('creates, sends, versions and persists a local request with environments', 
     await expect(page.getByText('200 OK')).toBeVisible();
     const responseBody = page.getByLabel('Response body');
     await expect(responseBody).toContainText('"method": "POST"');
-    await expect(responseBody).toContainText('"body": "{\\"iteration\\":1}"');
+    await expect(responseBody).toContainText('"body": "{\\"iteration\\":1}\\n"');
     await expect(responseBody).toContainText('"authorization": "Bearer resolved:e2e-reference"');
 
     await requestTabs.getByRole('button', { name: 'Body', exact: true }).click();
