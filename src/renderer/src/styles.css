@@ -22,6 +22,7 @@ body { margin: 0; min-width: 1100px; min-height: 700px; overflow: hidden; }
 button, input, select, textarea { font: inherit; }
 button, select { cursor: pointer; }
 button { color: inherit; }
+button > svg { flex: 0 0 auto; vertical-align: middle; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 button:disabled { cursor: not-allowed; opacity: .45; }
 input, select, textarea { color: var(--text); background: #12151a; border: 1px solid var(--border); border-radius: 6px; }
@@ -47,7 +48,7 @@ code, pre, textarea, .url-input { font-family: "SFMono-Regular", Consolas, "Libe
 .environment-selector select { width: 100%; color: #cdd2db; }
 .sidebar-actions { display: flex; gap: 7px; padding: 5px 14px 12px; }
 .primary-subtle, .primary-button, .secondary-button, .danger-button { border-radius: 6px; min-height: 32px; padding: 6px 11px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
-.primary-subtle { flex: 1; text-align: left; color: var(--accent); background: #1d2719; border-color: #2b3c23; }
+.primary-subtle { display: inline-flex; flex: 1; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; color: var(--accent); background: #1d2719; border-color: #2b3c23; }
 .primary-button { background: var(--accent); color: #152008; }
 .secondary-button { background: var(--panel-raised); border-color: var(--border); color: #d2d6de; }
 .secondary-button:hover { border-color: #48505d; background: #252932; }
@@ -55,7 +56,7 @@ code, pre, textarea, .url-input { font-family: "SFMono-Regular", Consolas, "Libe
 .icon-button { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 18px; }
 .icon-button:hover { color: var(--text); background: #252831; }
 .danger-ghost:hover { color: var(--red) !important; }
-.import-menu { position: relative; }
+.import-menu { position: relative; cursor: pointer}
 .import-menu summary { list-style: none; display: flex; align-items: center; gap: 10px; }
 .import-menu summary::-webkit-details-marker { display: none; }
 .menu-popover { position: absolute; z-index: 15; left: 0; top: 37px; width: 195px; background: #20232a; border: 1px solid #383d47; border-radius: 7px; padding: 4px; box-shadow: 0 8px 30px #0007; }
@@ -65,11 +66,18 @@ code, pre, textarea, .url-input { font-family: "SFMono-Regular", Consolas, "Libe
 .collection-group > summary, .folder-group > summary { min-height: 33px; display: flex; align-items: center; gap: 6px; padding: 0 7px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 600; list-style: none; }
 .collection-group summary::-webkit-details-marker, .folder-group summary::-webkit-details-marker { display: none; }
 .collection-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.chevron { color: var(--muted); font-size: 15px; transform: rotate(0); transition: transform .12s; }
+.chevron { flex: 0 0 16px; color: var(--muted); font-size: 15px; transform: rotate(0); transition: transform .12s; }
 details[open] > summary .chevron { transform: rotate(90deg); }
-.tree-actions { display: none; margin-left: auto; align-items: center; }
+.tree-actions { display: none; position: relative; margin-left: auto; align-items: center; }
 .tree-actions button { width: 20px; height: 22px; padding: 0; border: 0; background: transparent; color: #9098a5; font-size: 12px; }
-summary:hover .tree-actions, summary:focus-within .tree-actions, .request-tree-row:hover .tree-actions, .request-tree-row:focus-within .tree-actions, .request-tree-row.selected .tree-actions { display: flex; }
+summary:hover .tree-actions, summary:focus-within .tree-actions, .tree-actions.menu-open, .request-tree-row:hover .tree-actions, .request-tree-row:focus-within .tree-actions, .request-tree-row.selected .tree-actions, .collection-group summary .tree-actions, .folder-group summary .tree-actions { display: flex; }
+.tree-options-trigger { font-size: 15px !important; letter-spacing: 1px; line-height: 1; }
+.tree-options-popover { position: absolute; z-index: 40; right: 0; top: 27px; display: flex; flex-direction: column; width: 205px; padding: 4px; border: 1px solid #3a404b; border-radius: 7px; background: #22262e; box-shadow: 0 10px 30px #0008; }
+.tree-options-popover button { display: flex; align-items: center; gap: 8px; width: 100%; height: auto; padding: 8px 9px; border-radius: 4px; text-align: left; white-space: normal; font-size: 11px; line-height: 1.35; }
+.tree-option-icon { width: 14px; height: 14px; flex: 0 0 14px; opacity: .85; }
+.tree-options-popover button:hover { background: #313640; color: var(--text); }
+.tree-options-popover .danger-ghost { color: #efa0a0; }
+.tree-options-popover .danger-ghost:hover { background: #3b252a; }
 .request-tree-row { display: flex; align-items: center; min-height: 31px; border-radius: 5px; padding-right: 5px; }
 .request-tree-row.selected { background: #293321; }
 .request-select { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; text-align: left; border: 0; background: transparent; color: #b9bec8; font-size: 11px; padding: 7px 4px; }

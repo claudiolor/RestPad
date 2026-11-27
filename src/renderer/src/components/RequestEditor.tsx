@@ -6,6 +6,7 @@ import { BodyEditor } from './BodyEditor';
 import { BodyVersionsPanel } from './BodyVersionsPanel';
 import { KeyValueEditor } from './KeyValueEditor';
 import { ResponsePanel } from './ResponsePanel';
+import { Icon } from './Icon';
 
 const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 type RequestTab = 'params' | 'headers' | 'body' | 'auth' | 'versions';
@@ -57,7 +58,7 @@ export function RequestEditor({ request, collectionId, environmentId, dirty, sav
   return <main className="workspace-main">
     <section className="request-panel">
       <div className="request-title-row"><div><span className="eyebrow">REQUEST</span><h1>{request.name}</h1></div>{dirty && <span className="dirty-indicator">Unsaved changes</span>}<button className="secondary-button save-button" disabled={!dirty || saving} onClick={() => void guarded(onSave)}>{saving ? 'Saving…' : 'Save'} <kbd>⌘S</kbd></button></div>
-      <div className="request-line"><select className={`method-select method-${request.method.toLowerCase()}`} aria-label="HTTP method" value={request.method} onChange={(event) => patch({ method: event.target.value as HttpMethod })}>{METHODS.map((method) => <option key={method}>{method}</option>)}</select><input className="url-input" aria-label="Request URL" spellCheck={false} placeholder="https://{{host}}/api/v1/resource" value={request.url} onChange={(event) => patch({ url: event.target.value })} />{sending ? <button className="send-button cancel" onClick={() => { if (executionId.current) void getClient().cancelRequest(executionId.current); }}>Cancel</button> : <button className="send-button" onClick={() => void send()}>Send <span>↗</span></button>}</div>
+      <div className="request-line"><select className={`method-select method-${request.method.toLowerCase()}`} aria-label="HTTP method" value={request.method} onChange={(event) => patch({ method: event.target.value as HttpMethod })}>{METHODS.map((method) => <option key={method}>{method}</option>)}</select><input className="url-input" aria-label="Request URL" spellCheck={false} placeholder="https://{{host}}/api/v1/resource" value={request.url} onChange={(event) => patch({ url: event.target.value })} />{sending ? <button className="send-button cancel" onClick={() => { if (executionId.current) void getClient().cancelRequest(executionId.current); }}>Cancel</button> : <button className="send-button" onClick={() => void send()}>Send <Icon name="send" /></button>}</div>
       <nav className="tabs request-tabs" aria-label="Request sections">{(['params', 'headers', 'body', 'auth', 'versions'] as RequestTab[]).map((value) => <button key={value} className={tab === value ? 'active' : ''} onClick={() => setTab(value)}>{value === 'params' ? `Params${request.query.length ? ` (${request.query.length})` : ''}` : value === 'headers' ? `Headers${request.headers.length ? ` (${request.headers.length})` : ''}` : value === 'versions' ? `Versions${versions.length ? ` (${versions.length})` : ''}` : value[0]!.toUpperCase() + value.slice(1)}</button>)}</nav>
       <div className="request-tab-content">
         {tab === 'params' && <KeyValueEditor label="Query parameters" entries={request.query} onChange={(query) => patch({ query })} />}

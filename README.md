@@ -62,7 +62,7 @@ Only the provider ID and `op://` reference are stored. Resolved values remain in
 
 ## Configure parent authentication
 
-Hover a collection or folder in the sidebar (or focus its row with the keyboard) and click the key action labeled **Edit authentication for …**.
+Click the **⋯** menu beside a collection or folder, then choose **Edit authentication**. The menu also contains the other directory actions, such as adding requests/folders, renaming, and deleting.
 
 - Collections support No Auth, Basic, Bearer, and API-key authentication. They cannot inherit.
 - Folders support the same types plus **Inherit from parent**. Unset folders inherit by default.

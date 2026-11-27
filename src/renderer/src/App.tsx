@@ -7,6 +7,7 @@ import { ParentAuthDialog } from './components/ParentAuthDialog';
 import { RequestEditor } from './components/RequestEditor';
 import { SettingsDialog } from './components/SettingsDialog';
 import { Sidebar } from './components/Sidebar';
+import { Icon } from './components/Icon';
 import { useWorkspace } from './state/useWorkspace';
 
 interface NameOperation {
@@ -77,7 +78,7 @@ export default function App() {
       onCreateRequest: createRequest, onCreateFolder: createFolder, onRenameNode: renameNode, onDeleteNode: (collectionId, node) => void deleteNode(collectionId, node),
     }} />
     {app.request && app.collectionId ? <RequestEditor request={app.request} collectionId={app.collectionId} environmentId={workspace.settings.activeEnvironmentId} dirty={app.dirty} saving={app.saving} versions={app.versions} automaticLimit={workspace.settings.automaticBodyVersionLimit} onChange={app.updateRequest} onSave={app.saveSelected} onSaveNamed={async (name) => { await app.createNamedVersion(name, app.request!.body); }} onRenameVersion={app.renameVersion} onDeleteVersion={app.deleteVersion} onError={showError} /> : <main className="welcome-screen"><div><span className="brand-mark large">R/</span><h1>A quieter way to call APIs.</h1><p>Local collections, explicit environments, and no account required.</p><div className="feature-list"><span>01</span><p>Select a request from the sidebar, or create a collection to get started.</p></div><div className="feature-list"><span>02</span><p>Use <code>{'{{variable}}'}</code> in URLs, headers, bodies, and auth.</p></div><div className="feature-list"><span>03</span><p>Save often. Your body history stays on this machine.</p></div></div></main>}
-    {notice && <div className="notice" role={notice.title === 'Something went wrong' ? 'alert' : 'status'}><div><strong>{notice.title}</strong>{notice.messages.map((message, index) => <p key={index}>{message}</p>)}</div><button aria-label="Dismiss notification" onClick={() => setNotice(null)}>×</button></div>}
+    {notice && <div className="notice" role={notice.title === 'Something went wrong' ? 'alert' : 'status'}><div><strong>{notice.title}</strong>{notice.messages.map((message, index) => <p key={index}>{message}</p>)}</div><button aria-label="Dismiss notification" onClick={() => setNotice(null)}><Icon name="close" /></button></div>}
     {nameOperation && <NameDialog operation={nameOperation} onClose={() => setNameOperation(null)} onError={showError} />}
     {environmentsOpen && <EnvironmentManager environments={workspace.environments} activeEnvironmentId={workspace.settings.activeEnvironmentId} onSave={saveEnvironment} onCreate={async (name) => { const created = await getClient().createEnvironment(name); await app.refresh(); return created; }} onDelete={async (id) => { await getClient().deleteEnvironment(id); await app.refresh(); }} onActivate={selectEnvironment} onClose={() => setEnvironmentsOpen(false)} onError={showError} />}
     {settingsOpen && <SettingsDialog settings={workspace.settings} onSave={saveSettings} onClose={() => setSettingsOpen(false)} onError={showError} />}

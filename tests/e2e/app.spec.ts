@@ -33,19 +33,26 @@ test('creates, sends, versions and persists a local request with environments', 
     expect(await page.evaluate(() => typeof require)).toBe('undefined');
     expect(await page.evaluate(() => typeof (window as unknown as { restClient: RestClientApi }).restClient.sendRequest)).toBe('function');
 
-    await page.getByRole('button', { name: '+ New collection' }).click();
+    const newCollectionButton = page.getByRole('button', { name: 'New collection', exact: true });
+    const buttonBounds = await newCollectionButton.boundingBox();
+    const iconBounds = await newCollectionButton.locator('svg[data-icon="add"]').boundingBox();
+    expect(buttonBounds).not.toBeNull();
+    expect(iconBounds).not.toBeNull();
+    expect(Math.abs((iconBounds!.y + iconBounds!.height / 2) - (buttonBounds!.y + buttonBounds!.height / 2))).toBeLessThanOrEqual(1);
+    await newCollectionButton.click();
     await page.getByLabel('Collection name').fill('Local API');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('.collection-group > summary').hover();
+    await page.getByRole('button', { name: 'Actions for Local API' }).click();
     await page.getByRole('button', { name: 'Add request to Local API' }).click();
     await page.getByLabel('Request name').fill('Echo');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Echo', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Manage environments' }).click();
-    await page.getByRole('button', { name: '+ New', exact: true }).click();
+    await page.getByRole('button', { name: 'New', exact: true }).click();
     await page.getByLabel('Environment name').fill('Local');
-    await page.getByRole('button', { name: '+ Add variable' }).click();
+    await page.getByRole('button', { name: 'Add variable', exact: true }).click();
     await page.getByLabel('Variable 1 key').fill('host');
     await page.getByLabel('Variable 1 value').fill(new URL(server.url).host);
     await page.getByRole('button', { name: 'Save environment' }).click();
@@ -65,6 +72,7 @@ test('creates, sends, versions and persists a local request with environments', 
       }] });
     });
     await page.locator('.collection-group > summary').hover();
+    await page.getByRole('button', { name: 'Actions for Local API' }).click();
     await page.getByRole('button', { name: 'Edit authentication for Local API' }).click();
     await expect(page.getByLabel('Auth type').locator('option[value="inherit"]')).toHaveCount(0);
     await page.getByLabel('Auth type').selectOption('bearer');
@@ -100,6 +108,7 @@ test('creates, sends, versions and persists a local request with environments', 
     await relaunched.page.getByRole('button', { name: /Versions/ }).click();
     await expect(relaunched.page.getByText('Release body', { exact: true })).toBeVisible();
     await relaunched.page.locator('.collection-group > summary').hover();
+    await relaunched.page.getByRole('button', { name: 'Actions for Local API' }).click();
     await relaunched.page.getByRole('button', { name: 'Edit authentication for Local API' }).click();
     await expect(relaunched.page.getByLabel('Auth type')).toHaveValue('bearer');
     await expect(relaunched.page.getByLabel('Bearer token')).toHaveValue('{{apiToken}}');

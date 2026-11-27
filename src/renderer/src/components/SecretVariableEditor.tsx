@@ -1,5 +1,6 @@
 import type { EnvironmentVariable } from '../../../shared/models';
 import { ONE_PASSWORD_PROVIDER_ID } from '../../../shared/models';
+import { Icon } from './Icon';
 
 export function SecretVariableEditor({ variable, index, onChange, onRemove }: {
   variable: EnvironmentVariable;
@@ -19,7 +20,7 @@ export function SecretVariableEditor({ variable, index, onChange, onRemove }: {
       <select aria-label={`Variable ${index + 1} provider`} value={variable.providerId} onChange={(event) => onChange({ ...variable, providerId: event.target.value })}><option value={ONE_PASSWORD_PROVIDER_ID}>1Password</option></select>
       <input aria-label={`Variable ${index + 1} secret reference`} placeholder="op://vault/item/field" value={variable.reference} onChange={(event) => onChange({ ...variable, reference: event.target.value })} />
     </>}
-    <button className="icon-button danger-ghost" aria-label={`Remove variable ${index + 1}`} onClick={onRemove}>×</button>
+    <button className="icon-button danger-ghost" aria-label={`Remove variable ${index + 1}`} onClick={onRemove}><Icon name="delete" /></button>
     {variable.kind === 'secret' && <p className="secret-help">Only the provider and reference are saved. The resolved value never enters this window.</p>}
   </div>;
 }
