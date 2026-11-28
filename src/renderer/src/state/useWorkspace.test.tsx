@@ -39,6 +39,20 @@ describe('useWorkspace drafts', () => {
     expect(result.current.dirty).toBe(false);
   });
 
+  it('restores every request field from the original draft without saving', async () => {
+    const api = apiMock(); window.restClient = api;
+    const { result } = renderHook(() => useWorkspace());
+    await waitFor(() => expect(result.current.workspace).not.toBeNull());
+    act(() => result.current.selectRequest('request'));
+    await waitFor(() => expect(result.current.request?.id).toBe('request'));
+    act(() => result.current.updateRequest({ ...request, method: 'PUT', url: 'https://changed.test', body: { kind: 'raw', content: '{"discarded":true}', language: 'json' } }));
+    expect(result.current.dirty).toBe(true);
+    act(() => result.current.discardSelected());
+    expect(result.current.request).toEqual(request);
+    expect(result.current.dirty).toBe(false);
+    expect(api.saveRequest).not.toHaveBeenCalled();
+  });
+
   it('creates named versions from the supplied current body and refreshes history', async () => {
     const api = apiMock();
     api.createNamedBodyVersion = vi.fn().mockResolvedValue({ id: 'named', requestId: 'request', body: request.body, createdAt: '', name: 'Baseline' });

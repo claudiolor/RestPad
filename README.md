@@ -93,7 +93,9 @@ Comments appear in muted gray italics. Formatting uses two-space indentation, pr
 
 ## Body versions
 
-Press **Cmd+S** or click **Save** to save a request and append an automatic body snapshot. Set the automatic retention count to 0–100 in **Settings**; the default is 5. Retention applies on subsequent automatic saves.
+Press **Cmd+S** or click **Save** to save a request and append an automatic body snapshot. If you do not want to save your edits, click **Discard** beside Save and confirm: method, URL, params, headers, auth, and body all return to their last saved state. Use the **Discard** text link or **Esc** to open the same confirmation dialog. Escape works only while the request is dirty and no dialog, options menu, native select, or editor popup is open. Discarding never calls the backend or deletes body versions, and is disabled during an in-flight save.
+
+Set the automatic retention count to 0–100 in **Settings**; the default is 5. Retention applies on subsequent automatic saves.
 
 In **Versions**, save the current draft with a name, rename/delete named versions, or restore any snapshot into the current editor draft. Restoring does not immediately overwrite the saved request—use Save to create a new automatic snapshot. Named versions remain until explicitly deleted.
 

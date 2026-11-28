@@ -77,6 +77,15 @@ export function useWorkspace() {
     } finally { setSaving(false); }
   }, [collectionId, dirty, refresh, refreshVersions, request, saving, selectedRequestId]);
 
+  const discardSelected = useCallback(() => {
+    if (!selectedRequestId) return;
+    setDrafts((all) => {
+      const currentDraft = all[selectedRequestId];
+      if (!currentDraft) return all;
+      return { ...all, [selectedRequestId]: { ...currentDraft, current: structuredClone(currentDraft.original) } };
+    });
+  }, [selectedRequestId]);
+
   const createNamedVersion = useCallback(async (name: string, body: BodyConfig) => {
     if (!selectedRequestId) return;
     await getClient().createNamedBodyVersion(selectedRequestId, name, body);
@@ -97,6 +106,6 @@ export function useWorkspace() {
 
   return {
     workspace, loadError, request, collectionId, selectedRequestId, dirty, saving, versions,
-    refresh, refreshVersions, selectRequest, updateRequest, saveSelected, createNamedVersion, deleteVersion, renameVersion,
+    refresh, refreshVersions, selectRequest, updateRequest, saveSelected, discardSelected, createNamedVersion, deleteVersion, renameVersion,
   };
 }
