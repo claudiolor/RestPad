@@ -106,6 +106,6 @@ export function useWorkspace() {
 
   return {
     workspace, loadError, request, collectionId, selectedRequestId, dirty, saving, versions,
-    refresh, refreshVersions, selectRequest, updateRequest, saveSelected, discardSelected, createNamedVersion, deleteVersion, renameVersion,
+    refresh, selectRequest, updateRequest, saveSelected, discardSelected, createNamedVersion, deleteVersion, renameVersion,
   };
 }
