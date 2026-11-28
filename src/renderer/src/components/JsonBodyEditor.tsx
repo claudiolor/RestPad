@@ -90,7 +90,6 @@ export function JsonBodyEditor({ value, onChange }: { value: string; onChange(va
     <div className="json-editor-actions" aria-label="JSON editor actions">
       <button type="button" aria-label="Toggle comment" title="Comment or uncomment selected lines" onMouseDown={(event) => event.preventDefault()} onClick={() => run('comment')}>Toggle comment <kbd>⌘/</kbd></button>
       <button type="button" aria-label="Format JSON" title="Format JSON/JSONC while preserving comments" onMouseDown={(event) => event.preventDefault()} onClick={() => run('format')}>Format <kbd>⌘⇧F</kbd></button>
-      <span className="jsonc-hint" title="Comments stay in the editor and saved versions, but are removed before sending">Comments removed when sending</span>
     </div>
     <div className="code-editor-shell" ref={host} />
     {message && <p className="editor-format-error" role="alert">{message}</p>}
