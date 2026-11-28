@@ -11,9 +11,10 @@ describe('SecretVariableEditor', () => {
     render(<SecretVariableEditor variable={secret} index={0} onChange={vi.fn()} onRemove={vi.fn()} />);
     expect(screen.getByLabelText('Variable 1 provider')).toHaveValue('onepassword');
     expect(screen.getByLabelText('Variable 1 secret reference')).toHaveValue('op://Vault/Item/token');
+    expect(screen.getByLabelText('Variable 1 secret reference').parentElement).toHaveClass('environment-secret-fields');
     expect(screen.queryByLabelText('Variable 1 value')).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/resolved value never enters this window/)).toBeInTheDocument();
+    expect(screen.queryByText(/resolved value never enters this window/)).not.toBeInTheDocument();
   });
 
   it('switches between text and 1Password secret representations without retaining a plaintext value', () => {

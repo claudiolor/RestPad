@@ -16,11 +16,11 @@ export function SecretVariableEditor({ variable, index, onChange, onRemove }: {
       if (event.target.value === 'text') onChange({ ...common, kind: 'text', value: '' });
       else onChange({ ...common, kind: 'secret', providerId: ONE_PASSWORD_PROVIDER_ID, reference: '' });
     }}><option value="text">Text</option><option value="secret">Secret</option></select>
-    {variable.kind === 'text' ? <input aria-label={`Variable ${index + 1} value`} placeholder="Text value" value={variable.value} onChange={(event) => onChange({ ...variable, value: event.target.value })} /> : <>
+    {variable.kind === 'text' ? <input aria-label={`Variable ${index + 1} value`} placeholder="Text value" value={variable.value} onChange={(event) => onChange({ ...variable, value: event.target.value })} /> : <div className="environment-secret-fields">
       <select aria-label={`Variable ${index + 1} provider`} value={variable.providerId} onChange={(event) => onChange({ ...variable, providerId: event.target.value })}><option value={ONE_PASSWORD_PROVIDER_ID}>1Password</option></select>
       <input aria-label={`Variable ${index + 1} secret reference`} placeholder="op://vault/item/field" value={variable.reference} onChange={(event) => onChange({ ...variable, reference: event.target.value })} />
-    </>}
+    </div>}
     <button className="icon-button danger-ghost" aria-label={`Remove variable ${index + 1}`} onClick={onRemove}><Icon name="delete" /></button>
-    {variable.kind === 'secret' && <p className="secret-help">Only the provider and reference are saved. The resolved value never enters this window.</p>}
+
   </div>;
 }

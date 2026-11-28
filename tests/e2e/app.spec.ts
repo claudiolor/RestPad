@@ -55,6 +55,27 @@ test('creates, sends, versions and persists a local request with environments', 
     await page.getByRole('button', { name: 'Add variable', exact: true }).click();
     await page.getByLabel('Variable 1 key').fill('host');
     await page.getByLabel('Variable 1 value').fill(new URL(server.url).host);
+    await page.getByRole('button', { name: 'Add variable', exact: true }).click();
+    await page.getByLabel('Variable 2 key').fill('previewSecret');
+    await page.getByLabel('Variable 2 kind').selectOption('secret');
+    await page.getByLabel('Variable 2 secret reference').fill('op://Local/API/token');
+    const rows = page.locator('.environment-variable-row');
+    expect(await rows.nth(0).evaluate((row) => getComputedStyle(row).gridTemplateColumns)).toBe(await rows.nth(1).evaluate((row) => getComputedStyle(row).gridTemplateColumns));
+    const textRowBounds = await rows.nth(0).boundingBox();
+    const secretRowBounds = await rows.nth(1).boundingBox();
+    expect(secretRowBounds?.width).toBe(textRowBounds?.width);
+    expect(secretRowBounds?.height).toBe(textRowBounds?.height);
+    const referenceBounds = await page.getByLabel('Variable 2 secret reference').boundingBox();
+    expect(referenceBounds?.width).toBeGreaterThan(150);
+    const listLayout = await page.locator('.variable-list').evaluate((list) => {
+      const style = getComputedStyle(list);
+      return { clientWidth: list.clientWidth, scrollWidth: list.scrollWidth, overflowX: style.overflowX, scrollbarWidth: style.scrollbarWidth, scrollbarColor: style.scrollbarColor };
+    });
+    expect(listLayout.overflowX).toBe('hidden');
+    expect(listLayout.scrollWidth).toBeLessThanOrEqual(listLayout.clientWidth + 1);
+    expect(listLayout.scrollbarWidth).toBe('thin');
+    const sidebarScrollbarColor = await page.locator('.collection-tree').evaluate((tree) => getComputedStyle(tree).scrollbarColor);
+    expect(listLayout.scrollbarColor).toBe(sidebarScrollbarColor);
     await page.getByRole('button', { name: 'Save environment' }).click();
     await page.getByRole('button', { name: 'Close dialog' }).click();
 
