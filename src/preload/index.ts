@@ -14,6 +14,7 @@ const api: RestClientApi = {
   deleteCollection: (collectionId) => ipcRenderer.invoke(IpcChannels.deleteCollection, collectionId),
   saveRequest: (collectionId, request) => ipcRenderer.invoke(IpcChannels.saveRequest, collectionId, request),
   createEnvironment: (name) => ipcRenderer.invoke(IpcChannels.createEnvironment, name),
+  cloneEnvironment: (environmentId) => ipcRenderer.invoke(IpcChannels.cloneEnvironment, environmentId),
   updateEnvironment: (environment) => ipcRenderer.invoke(IpcChannels.updateEnvironment, environment),
   deleteEnvironment: (environmentId) => ipcRenderer.invoke(IpcChannels.deleteEnvironment, environmentId),
   updateSettings: (settings) => ipcRenderer.invoke(IpcChannels.updateSettings, settings),

@@ -4,6 +4,7 @@ import type { AppSettings, AuthConfig, BodyConfig, Environment, RequestDefinitio
 import { createDefaultEnvironment, createDefaultRequest, newId } from '../shared/models';
 import { IpcChannels } from '../shared/ipc';
 import { BodyHistoryService } from './history/bodyHistoryService';
+import { cloneEnvironment } from './environments/cloneEnvironment';
 import { importPostmanCollection } from './importers/postmanCollection';
 import { importPostmanEnvironment } from './importers/postmanEnvironment';
 import { RequestController } from './requests/requestController';
@@ -105,6 +106,14 @@ export function registerIpc(
     const settings = await store.settings.read();
     if (!settings.activeEnvironmentId) await store.settings.write({ ...settings, activeEnvironmentId: environment.id });
     return environment;
+  }));
+  handle(IpcChannels.cloneEnvironment, (_event, environmentId: string) => store.locked('environments', async () => {
+    const environments = await store.environments.read();
+    const source = environments.find((environment) => environment.id === environmentId);
+    if (!source) throw new Error('Environment not found.');
+    const cloned = cloneEnvironment(source);
+    await store.environments.write([...environments, cloned]);
+    return cloned;
   }));
   handle(IpcChannels.updateEnvironment, (_event, environment: Environment) => store.locked('environments', async () => {
     await store.environments.update((environments) => {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type IconName = 'request' | 'folder' | 'auth' | 'rename' | 'delete' | 'settings' | 'environments' | 'close' | 'send' | 'more' | 'chevronRight' | 'chevronDown' | 'add';
+export type IconName = 'request' | 'folder' | 'auth' | 'rename' | 'delete' | 'settings' | 'environments' | 'close' | 'send' | 'more' | 'chevronRight' | 'chevronDown' | 'add' | 'clone';
 
 const icons: Record<IconName, ReactNode> = {
   request: <><path d="M4 1.75h4.5L12 5.25v9H4z" /><path d="M8 2v3.5h4M8 8v4M6 10h4" /></>,
@@ -16,6 +16,7 @@ const icons: Record<IconName, ReactNode> = {
   chevronRight: <path d="m6 3 5 5-5 5" />,
   chevronDown: <path d="m3 6 5 5 5-5" />,
   add: <path d="M8 2v12M2 8h12" />,
+  clone: <><rect x="5" y="5" width="9" height="9" rx="2" /><path d="M11 3V2H3C2.5 2 2 2.5 2 3v8c0 .5.5 1 1 1h1M8 8h3M9.5 6.5V9.5" /></>,
 };
 
 export function Icon({ name, size = 16, className }: { name: IconName; size?: number; className?: string }) {

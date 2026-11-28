@@ -48,7 +48,7 @@ https://{{host}}/v1/users
 
 The same syntax works in enabled query parameters, headers, bodies, and supported auth fields. Missing or disabled variables stop the request before network I/O.
 
-Use **Manage environments** to add text or secret variables. Every environment is local to the app; changing environments does not overwrite unsaved request drafts.
+Use **Manage environments** to add text or secret variables. Every environment is local to the app; changing environments does not overwrite unsaved request drafts. Select an environment and click **Clone** to duplicate all variables and secret references with new internal IDs. The duplicate opens for editing; its active status is unchanged until you click **Set active**. Cloning is a single atomic local write and never resolves secret values.
 
 In the request URL, highlighted `{{variables}}` provide a faster workflow:
 

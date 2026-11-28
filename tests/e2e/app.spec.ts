@@ -76,7 +76,12 @@ test('creates, sends, versions and persists a local request with environments', 
     expect(listLayout.scrollbarWidth).toBe('thin');
     const sidebarScrollbarColor = await page.locator('.collection-tree').evaluate((tree) => getComputedStyle(tree).scrollbarColor);
     expect(listLayout.scrollbarColor).toBe(sidebarScrollbarColor);
+    const activeBeforeClone = await page.evaluate(async () => (await (window as unknown as { restClient: RestClientApi }).restClient.getWorkspace()).settings.activeEnvironmentId);
     await page.getByRole('button', { name: 'Save environment' }).click();
+    await page.getByRole('button', { name: 'Clone', exact: true }).click();
+    await expect(page.getByLabel('Environment name')).toHaveValue('Local copy');
+    const activeAfterClone = await page.evaluate(async () => (await (window as unknown as { restClient: RestClientApi }).restClient.getWorkspace()).settings.activeEnvironmentId);
+    expect(activeAfterClone).toBe(activeBeforeClone);
     await page.getByRole('button', { name: 'Close dialog' }).click();
 
     await page.getByLabel('Request URL').fill('http://{{host}}/echo');

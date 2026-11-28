@@ -27,6 +27,7 @@ export interface RestClientApi {
   deleteCollection(collectionId: string): Promise<void>;
   saveRequest(collectionId: string, request: RequestDefinition): Promise<BodyVersion>;
   createEnvironment(name: string): Promise<Environment>;
+  cloneEnvironment(environmentId: string): Promise<Environment>;
   updateEnvironment(environment: Environment): Promise<void>;
   deleteEnvironment(environmentId: string): Promise<void>;
   updateSettings(settings: AppSettings): Promise<void>;
@@ -52,6 +53,7 @@ export const IpcChannels = {
   deleteCollection: 'collections:delete',
   saveRequest: 'requests:save',
   createEnvironment: 'environments:create',
+  cloneEnvironment: 'environments:clone',
   updateEnvironment: 'environments:update',
   deleteEnvironment: 'environments:delete',
   updateSettings: 'settings:update',
