@@ -15,24 +15,69 @@ function props() {
   } satisfies Parameters<typeof EnvironmentManager>[0];
 }
 
-describe('EnvironmentManager cloning', () => {
-  it('clones the current environment and selects it without changing the active environment', async () => {
+function openOptions(name: string) {
+  fireEvent.click(screen.getByRole('button', { name: `Actions for ${name}` }));
+}
+
+describe('EnvironmentManager save feedback', () => {
+  it('shows Saving while pending and hides Saved after 1500 ms', async () => {
+    const input = props();
+    let finishSave!: () => void;
+    input.onSave.mockImplementation(() => new Promise<void>((resolve) => { finishSave = resolve; }));
+    render(<EnvironmentManager {...input} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save environment' }));
+    expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+    finishSave();
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved');
+    expect(screen.getByRole('button', { name: 'Save environment' })).toBeEnabled();
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 2500 });
+  });
+
+  it('does not notify success after a failed save', async () => {
+    const input = props();
+    input.onSave.mockRejectedValue(new Error('Cannot save'));
+    render(<EnvironmentManager {...input} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save environment' }));
+    await waitFor(() => expect(input.onError).toHaveBeenCalledWith('Cannot save'));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save environment' })).toBeEnabled();
+  });
+});
+
+describe('EnvironmentManager options menu', () => {
+  it('hides Set active for the active environment and clones through the options menu', async () => {
     const input = props();
     render(<EnvironmentManager {...input} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Clone' }));
+    openOptions('Development');
+    expect(screen.queryByRole('button', { name: 'Set active' })).not.toBeInTheDocument();
+    const cloneAction = screen.getByRole('button', { name: 'Clone' });
+    expect(cloneAction.querySelector('svg[data-icon="clone"]')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+    fireEvent.click(cloneAction);
     await waitFor(() => expect(input.onClone).toHaveBeenCalledWith('development'));
     expect(await screen.findByDisplayValue('Development copy')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Set active' })).toBeInTheDocument();
     expect(input.onActivate).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Clone' }).querySelector('svg[data-icon="clone"]')).toBeInTheDocument();
+    openOptions('Development copy');
+    expect(screen.getByRole('button', { name: 'Set active' })).toBeInTheDocument();
   });
 
   it('reports clone failures without clearing the source draft', async () => {
     const input = props();
     input.onClone.mockRejectedValue(new Error('Read only workspace'));
     render(<EnvironmentManager {...input} />);
+    openOptions('Development');
     fireEvent.click(screen.getByRole('button', { name: 'Clone' }));
     await waitFor(() => expect(input.onError).toHaveBeenCalledWith('Read only workspace'));
     expect(screen.getByDisplayValue('Development')).toBeInTheDocument();
+  });
+
+  it('deletes through the same options menu after confirmation', async () => {
+    const input = props();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    render(<EnvironmentManager {...input} />);
+    openOptions('Development');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(input.onDelete).toHaveBeenCalledWith('development'));
+    expect(screen.getByText('Create or select an environment.')).toBeInTheDocument();
   });
 });

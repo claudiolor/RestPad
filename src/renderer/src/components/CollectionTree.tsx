@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
 import type { Collection, CollectionNode, FolderNode } from '../../../shared/models';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
+import { OptionsMenu } from './OptionsMenu';
 
 interface TreeProps {
   collections: Collection[];
@@ -18,7 +18,7 @@ interface TreeProps {
 
 export function CollectionTree(props: TreeProps) {
   return <div className="collection-tree">{props.collections.map((collection) => <details className="collection-group" open key={collection.id}>
-    <summary><Icon name="chevronRight" className="chevron" /><span className="collection-name" title={collection.name}>{collection.name}</span><TreeOptionsMenu name={collection.name} actions={[
+    <summary><Icon name="chevronRight" className="chevron" /><span className="collection-name" title={collection.name}>{collection.name}</span><OptionsMenu name={collection.name} actions={[
       { text: 'Add request', icon: 'request', label: `Add request to ${collection.name}`, onSelect: () => props.onCreateRequest(collection.id, null) },
       { text: 'Add folder', icon: 'folder', label: `Add folder to ${collection.name}`, onSelect: () => props.onCreateFolder(collection.id, null) },
       { text: 'Edit authentication', icon: 'auth', label: `Edit authentication for ${collection.name}`, onSelect: () => props.onEditAuth(collection.id, collection) },
@@ -37,7 +37,7 @@ function NodeList({ nodes, collection, depth, ...props }: TreeProps & { nodes: C
 }
 
 function FolderItem({ node, collection, depth, ...props }: TreeProps & { node: FolderNode; collection: Collection; depth: number }) {
-  return <details className="folder-group" open><summary style={{ paddingLeft: `${14 + depth * 14}px` }}><Icon name="chevronRight" className="chevron" /><span>{node.name}</span><TreeOptionsMenu name={node.name} actions={[
+  return <details className="folder-group" open><summary style={{ paddingLeft: `${14 + depth * 14}px` }}><Icon name="chevronRight" className="chevron" /><span>{node.name}</span><OptionsMenu name={node.name} actions={[
     { text: 'Add request', icon: 'request', label: `Add request to ${node.name}`, onSelect: () => props.onCreateRequest(collection.id, node.id) },
     { text: 'Edit authentication', icon: 'auth', label: `Edit authentication for ${node.name}`, onSelect: () => props.onEditAuth(collection.id, node) },
     { text: 'Rename', icon: 'rename', label: `Rename ${node.name}`, onSelect: () => props.onRenameNode(collection.id, node) },
@@ -45,46 +45,3 @@ function FolderItem({ node, collection, depth, ...props }: TreeProps & { node: F
   ]} /></summary><NodeList nodes={node.items} collection={collection} depth={depth + 1} {...props} /></details>;
 }
 
-interface TreeOption {
-  text: string;
-  icon: IconName;
-  label: string;
-  danger?: boolean;
-  onSelect(): void;
-}
-
-function TreeOptionsMenu({ name, actions }: { name: string; actions: TreeOption[] }) {
-  const [open, setOpen] = useState(false);
-  const container = useRef<HTMLSpanElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (event: PointerEvent) => {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const closeEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        trigger.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('keydown', closeEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('keydown', closeEscape);
-    };
-  }, [open]);
-  return <span className={`tree-actions${open ? ' menu-open' : ''}`} ref={container}>
-    <button ref={trigger} className="tree-options-trigger" title="Options" aria-label={`Actions for ${name}`} aria-expanded={open} aria-controls={menuId} onClick={(event) => {
-      event.preventDefault(); event.stopPropagation(); setOpen((current) => !current);
-    }}><Icon name="more" /></button>
-    {open && <span className="tree-options-popover" id={menuId} onClick={(event) => { event.preventDefault(); event.stopPropagation(); }}>
-      {actions.map((action) => <button key={action.label} className={action.danger ? 'danger-ghost' : undefined} aria-label={action.label} onClick={(event) => {
-        event.preventDefault(); event.stopPropagation(); setOpen(false); action.onSelect();
-      }}><Icon name={action.icon} className="tree-option-icon" /><span>{action.text}</span></button>)}
-    </span>}
-  </span>;
-}
