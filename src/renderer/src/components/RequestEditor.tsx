@@ -11,6 +11,7 @@ import { UrlInput } from './UrlInput';
 
 const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 type RequestTab = 'params' | 'headers' | 'body' | 'auth' | 'versions';
+const defaultRequestTab = (method: HttpMethod): RequestTab => ['POST', 'PUT', 'PATCH'].includes(method) ? 'body' : 'params';
 
 export function RequestEditor({ request, collectionId, environment, environmentId, dirty, saving, versions, automaticLimit, onChange, onSave, onSaveNamed, onRenameVersion, onDeleteVersion, onError, onSaveEnvironment, onManageEnvironments }: {
   request: RequestDefinition;
@@ -30,7 +31,7 @@ export function RequestEditor({ request, collectionId, environment, environmentI
   onSaveEnvironment(environment: Environment): Promise<void>;
   onManageEnvironments(): void;
 }) {
-  const [tab, setTab] = useState<RequestTab>('params');
+  const [tab, setTab] = useState<RequestTab>(() => defaultRequestTab(request.method));
   const [response, setResponse] = useState<SendRequestResult | null>(null);
   const [sending, setSending] = useState(false);
   const executionId = useRef<string | null>(null);
@@ -41,7 +42,8 @@ export function RequestEditor({ request, collectionId, environment, environmentI
   useEffect(() => {
     if (executionId.current) void getClient().cancelRequest(executionId.current);
     setResponse(null); setSending(false); executionId.current = null;
-  }, [request.id]);
+    setTab(defaultRequestTab(request.method));
+  }, [request.id, request.method]);
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); void guarded(onSave); }
