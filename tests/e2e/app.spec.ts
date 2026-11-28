@@ -59,6 +59,22 @@ test('creates, sends, versions and persists a local request with environments', 
     await page.getByRole('button', { name: 'Close dialog' }).click();
 
     await page.getByLabel('Request URL').fill('http://{{host}}/echo');
+    const hostVariable = page.getByRole('button', { name: 'Edit host in URL' });
+    await hostVariable.hover();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toContainText(new URL(server.url).host);
+    const visibleRatio = await tooltip.evaluate((element) => new Promise<number>((resolve) => {
+      const observer = new IntersectionObserver((entries) => {
+        resolve(entries[0]?.intersectionRatio ?? 0);
+        observer.disconnect();
+      });
+      observer.observe(element);
+    }));
+    expect(visibleRatio).toBe(1);
+    await hostVariable.click();
+    await expect(page.getByLabel('Value for {{host}}')).toHaveValue(new URL(server.url).host);
+    await page.getByRole('button', { name: 'Save variable' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit variable host' })).toHaveCount(0);
     await page.getByLabel('HTTP method').selectOption('POST');
     const requestTabs = page.getByRole('navigation', { name: 'Request sections' });
     await requestTabs.getByRole('button', { name: 'Body', exact: true }).click();

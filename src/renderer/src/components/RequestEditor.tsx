@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { BodyConfig, BodyVersion, HttpMethod, RequestDefinition, SendRequestResult } from '../../../shared/models';
+import type { BodyConfig, BodyVersion, Environment, HttpMethod, RequestDefinition, SendRequestResult } from '../../../shared/models';
 import { getClient } from '../api/client';
 import { AuthEditor } from './AuthEditor';
 import { BodyEditor } from './BodyEditor';
@@ -7,13 +7,15 @@ import { BodyVersionsPanel } from './BodyVersionsPanel';
 import { KeyValueEditor } from './KeyValueEditor';
 import { ResponsePanel } from './ResponsePanel';
 import { Icon } from './Icon';
+import { UrlInput } from './UrlInput';
 
 const METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 type RequestTab = 'params' | 'headers' | 'body' | 'auth' | 'versions';
 
-export function RequestEditor({ request, collectionId, environmentId, dirty, saving, versions, automaticLimit, onChange, onSave, onSaveNamed, onRenameVersion, onDeleteVersion, onError }: {
+export function RequestEditor({ request, collectionId, environment, environmentId, dirty, saving, versions, automaticLimit, onChange, onSave, onSaveNamed, onRenameVersion, onDeleteVersion, onError, onSaveEnvironment, onManageEnvironments }: {
   request: RequestDefinition;
   collectionId: string;
+  environment: Environment | null;
   environmentId: string | null;
   dirty: boolean;
   saving: boolean;
@@ -25,6 +27,8 @@ export function RequestEditor({ request, collectionId, environmentId, dirty, sav
   onRenameVersion(versionId: string, name: string): Promise<void>;
   onDeleteVersion(versionId: string): Promise<void>;
   onError(message: string): void;
+  onSaveEnvironment(environment: Environment): Promise<void>;
+  onManageEnvironments(): void;
 }) {
   const [tab, setTab] = useState<RequestTab>('params');
   const [response, setResponse] = useState<SendRequestResult | null>(null);
@@ -58,7 +62,7 @@ export function RequestEditor({ request, collectionId, environmentId, dirty, sav
   return <main className="workspace-main">
     <section className="request-panel">
       <div className="request-title-row"><div><span className="eyebrow">REQUEST</span><h1>{request.name}</h1></div>{dirty && <span className="dirty-indicator">Unsaved changes</span>}<button className="secondary-button save-button" disabled={!dirty || saving} onClick={() => void guarded(onSave)}>{saving ? 'Saving…' : 'Save'} <kbd>⌘S</kbd></button></div>
-      <div className="request-line"><select className={`method-select method-${request.method.toLowerCase()}`} aria-label="HTTP method" value={request.method} onChange={(event) => patch({ method: event.target.value as HttpMethod })}>{METHODS.map((method) => <option key={method}>{method}</option>)}</select><input className="url-input" aria-label="Request URL" spellCheck={false} placeholder="https://{{host}}/api/v1/resource" value={request.url} onChange={(event) => patch({ url: event.target.value })} />{sending ? <button className="send-button cancel" onClick={() => { if (executionId.current) void getClient().cancelRequest(executionId.current); }}>Cancel</button> : <button className="send-button" onClick={() => void send()}>Send <Icon name="send" /></button>}</div>
+      <div className="request-line"><select className={`method-select method-${request.method.toLowerCase()}`} aria-label="HTTP method" value={request.method} onChange={(event) => patch({ method: event.target.value as HttpMethod })}>{METHODS.map((method) => <option key={method}>{method}</option>)}</select><UrlInput value={request.url} environment={environment} onChange={(url) => patch({ url })} onSaveEnvironment={onSaveEnvironment} onManageEnvironments={onManageEnvironments} />{sending ? <button className="send-button cancel" onClick={() => { if (executionId.current) void getClient().cancelRequest(executionId.current); }}>Cancel</button> : <button className="send-button" onClick={() => void send()}>Send <Icon name="send" /></button>}</div>
       <nav className="tabs request-tabs" aria-label="Request sections">{(['params', 'headers', 'body', 'auth', 'versions'] as RequestTab[]).map((value) => <button key={value} className={tab === value ? 'active' : ''} onClick={() => setTab(value)}>{value === 'params' ? `Params${request.query.length ? ` (${request.query.length})` : ''}` : value === 'headers' ? `Headers${request.headers.length ? ` (${request.headers.length})` : ''}` : value === 'versions' ? `Versions${versions.length ? ` (${versions.length})` : ''}` : value[0]!.toUpperCase() + value.slice(1)}</button>)}</nav>
       <div className="request-tab-content">
         {tab === 'params' && <KeyValueEditor label="Query parameters" entries={request.query} onChange={(query) => patch({ query })} />}

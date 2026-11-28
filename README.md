@@ -50,6 +50,12 @@ The same syntax works in enabled query parameters, headers, bodies, and supporte
 
 Use **Manage environments** to add text or secret variables. Every environment is local to the app; changing environments does not overwrite unsaved request drafts.
 
+In the request URL, highlighted `{{variables}}` provide a faster workflow:
+
+- **Hover** a variable to preview its value from the active environment, including missing/disabled states.
+- **Click** a variable to edit its value or 1Password reference in the URL-row popover. Saving persists immediately to the active environment. Undefined variables are created on save.
+- Secret variables display only their provider/reference in previews and editors; the resolved secret is never exposed to the renderer.
+
 ### 1Password secrets
 
 1. Open and sign in to the 1Password desktop app.
