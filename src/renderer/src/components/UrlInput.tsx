@@ -261,6 +261,7 @@ function UrlVariableToken({
       onMouseLeave={hidePreview}
       onFocus={showPreview}
       onBlur={hidePreview}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();

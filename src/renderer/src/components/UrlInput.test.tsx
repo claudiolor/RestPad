@@ -63,6 +63,20 @@ describe('UrlInput variables', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('keeps the URL input focused on token mouse-down so a scrolled click can complete', () => {
+    render(<UrlInput {...inputProps()} />);
+    const urlInput = screen.getByLabelText('Request URL');
+    urlInput.focus();
+    const hostToken = screen.getByRole('button', { name: 'Edit host in URL' });
+
+    expect(fireEvent.mouseDown(hostToken)).toBe(false);
+    expect(urlInput).toHaveFocus();
+    fireEvent.mouseUp(hostToken);
+    fireEvent.click(hostToken);
+
+    expect(screen.getByRole('dialog', { name: 'Edit variable host' })).toBeVisible();
+  });
+
   it('previews only secret references and updates references without a plaintext secret value', async () => {
     const props = inputProps();
     render(<UrlInput {...props} />);

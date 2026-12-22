@@ -170,6 +170,19 @@ test('creates, sends, versions and persists a local request with environments', 
     await expect(page.getByLabel('Value for {{host}}')).toHaveValue(new URL(server.url).host);
     await page.getByRole('button', { name: 'Save variable' }).click();
     await expect(page.getByRole('dialog', { name: 'Edit variable host' })).toHaveCount(0);
+
+    const longUrlInput = page.getByLabel('Request URL');
+    await longUrlInput.fill(`https://${'long-path/'.repeat(30)}{{host}}`);
+    await longUrlInput.press('End');
+    await expect
+      .poll(() => longUrlInput.evaluate((input: HTMLInputElement) => input.scrollLeft))
+      .toBeGreaterThan(0);
+    await hostVariable.click({ delay: 100 });
+    await expect(page.getByRole('dialog', { name: 'Edit variable host' })).toBeVisible();
+    await expect(page.getByLabel('Value for {{host}}')).toHaveValue(new URL(server.url).host);
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await longUrlInput.fill(`http://{{host}}/echo`);
+
     await page.getByLabel('HTTP method').selectOption('POST');
     const requestTabs = page.getByRole('navigation', { name: 'Request sections' });
     await requestTabs.getByRole('button', { name: 'Body', exact: true }).click();
