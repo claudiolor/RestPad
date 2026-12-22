@@ -34,6 +34,7 @@ Read these before larger changes:
 ## Repository layout
 
 ```text
+.github/workflows/         CI and tag-driven release workflows
 src/
   main/                    Electron main process (Node, filesystem, network, secrets)
     index.ts               app lifecycle, window security, service/provider wiring
@@ -95,6 +96,12 @@ npm run build          # typecheck + electron-vite build (writes out/)
 npm run package:mac    # build + electron-builder (writes release/)
 npm test               # unit + e2e
 ```
+
+## CI and releases
+
+- `.github/workflows/ci.yml` runs `format:check`, `lint`, `typecheck`, `test:unit`, and `test:e2e` on pushes to `main` and pull requests using `macos-15` (arm64).
+- `.github/workflows/release.yml` runs on `v*` tags: it validates SemVer and that the tag points at the current default branch HEAD, runs the checks and e2e tests, syncs `package.json`/`package-lock.json` to the tag version (committing `chore(release): vX.Y.Z` and moving the tag when needed), packages the macOS app, runs the packaged-app test, publishes GitHub Release assets (DMG, ZIP, `SHA256SUMS.txt`), and optionally updates a Homebrew tap. Tag version is authoritative; do not bump `package.json` manually before tagging.
+- App downloads are distributed through GitHub Releases, not GitHub Actions artifacts. Homebrew uses a separate `homebrew-*` tap repository configured with the `HOMEBREW_TAP_REPOSITORY` variable and `HOMEBREW_TAP_TOKEN` secret; see `README.md`.
 
 ## Definition of done — run these at the end of every change
 

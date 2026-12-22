@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, test and publish release
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Sync package version with tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag ${TAG} must be a SemVer version tag (for example v1.2.3)."
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/${DEFAULT_BRANCH}")" ]; then
+            echo "::error::Tag ${TAG} must point to the current ${DEFAULT_BRANCH} HEAD."
+            exit 1
+          fi
+          npm version "$version" --no-git-tag-version --allow-same-version
+          if [ -z "$(git status --porcelain -- package.json package-lock.json)" ]; then
+            echo "package.json already matches ${TAG}; no version commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(release): ${TAG}"
+          git tag -f "${TAG}" HEAD
+          git push --atomic origin "HEAD:${DEFAULT_BRANCH}" "+refs/tags/${TAG}:refs/tags/${TAG}"
+
+      - name: Package macOS app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run package:mac
+
+      - name: Test packaged app
+        env:
+          RESTPAD_PACKAGED_PATH: ${{ github.workspace }}/release/mac-arm64/RestPad.app/Contents/MacOS/RestPad
+        run: npm run test:packaged
+
+      - name: Generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          shasum -a 256 RestPad-*-arm64.dmg RestPad-*-arm64-mac.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: RestPad ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release/RestPad-*-arm64.dmg
+            release/RestPad-*-arm64-mac.zip
+            release/SHA256SUMS.txt
+
+      - name: Update Homebrew tap
+        if: ${{ vars.HOMEBREW_TAP_REPOSITORY != '' }}
+        shell: bash
+        env:
+          TAP_REPOSITORY: ${{ vars.HOMEBREW_TAP_REPOSITORY }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::error::Set the HOMEBREW_TAP_TOKEN secret to update the Homebrew tap."
+            exit 1
+          fi
+          version="${VERSION#v}"
+          zip="release/RestPad-${version}-arm64-mac.zip"
+          sha256="$(shasum -a 256 "$zip" | awk '{print $1}')"
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/${TAP_REPOSITORY}.git" homebrew-tap
+          mkdir -p homebrew-tap/Casks
+          cat > homebrew-tap/Casks/restpad.rb <<CASK
+          cask "restpad" do
+            version "${version}"
+            sha256 "${sha256}"
+
+            url "https://github.com/${REPOSITORY}/releases/download/${TAG}/RestPad-#{version}-arm64-mac.zip",
+                verified: "github.com/${REPOSITORY}/"
+            name "RestPad"
+            desc "Local-first desktop REST client"
+            homepage "https://github.com/${REPOSITORY}"
+
+            livecheck do
+              url :url
+              strategy :github_latest
+            end
+
+            depends_on arch: :arm64
+
+            app "RestPad.app"
+
+            caveats do
+              <<~EOS
+                RestPad is currently unsigned and not notarized. If macOS blocks the first launch,
+                allow it in System Settings → Privacy & Security or run:
+                  xattr -dr com.apple.quarantine "/Applications/RestPad.app"
+              EOS
+            end
+          end
+          CASK
+          cd homebrew-tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/restpad.rb
+          if git diff --cached --quiet; then
+            echo "Homebrew cask is already up to date."
+          else
+            git commit -m "Update RestPad to ${TAG}"
+            git push
+          fi

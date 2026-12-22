@@ -134,6 +134,39 @@ RESTPAD_PACKAGED_PATH="$PWD/release/mac-arm64/RestPad.app/Contents/MacOS/RestPad
 
 Developer signing, notarization, auto-update, and Windows/Linux installers are intentionally out of scope for this first release. An unsigned local build is suitable for development, not broad distribution.
 
+## CI and releases
+
+GitHub Actions runs formatting, lint, typecheck, unit tests, and end-to-end tests on pushes to `main` and pull requests (`.github/workflows/ci.yml`).
+
+A release is triggered by pushing a SemVer `v*` tag from the current `main` HEAD:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Tag version is authoritative; do not bump `package.json` manually before tagging.
+
+The release workflow runs formatting, lint, typecheck, unit tests, and end-to-end tests, then syncs `package.json` and `package-lock.json` to the tag version. If the version changed, it commits `chore(release): v<version>` to `main` and moves the tag to that commit before packaging; the tag must point to the current `main` HEAD. It then runs the packaged-app test and creates a GitHub Release with `RestPad-<version>-arm64.dmg`, `RestPad-<version>-arm64-mac.zip`, and `SHA256SUMS.txt` attached.
+
+Because a release can add a version-bump commit to `main` and move the tag, pull that commit after a release and refresh an existing local tag with `git fetch --tags --force`.
+
+### Homebrew
+
+Homebrew casks for macOS apps are distributed from a separate tap repository (for example `homebrew-restpad`) containing `Casks/restpad.rb`. The release workflow updates that cask automatically when these repository settings are configured:
+
+- Actions variable `HOMEBREW_TAP_REPOSITORY` — for example `your-github-user/homebrew-restpad`.
+- Actions secret `HOMEBREW_TAP_TOKEN` — a fine-grained token with `Contents: Read and write` access to the tap repository.
+
+The tap repository must already exist with at least one commit. After the next tag release, install with:
+
+```sh
+brew tap your-github-user/restpad
+brew install --cask your-github-user/restpad/restpad
+```
+
+Homebrew 6+ requires explicit tap trust. The fully qualified cask install above trusts only that cask; if you prefer installing by the short name `restpad`, run `brew trust --cask your-github-user/restpad/restpad` after tapping. Releases are currently unsigned and not notarized, so macOS may require allowing the app in **System Settings → Privacy & Security** (or running `xattr -dr com.apple.quarantine /Applications/RestPad.app`). Signing and notarization are required before an official Homebrew Cask submission.
+
 ## More documentation
 
 - [Architecture](docs/architecture.md)
