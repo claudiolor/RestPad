@@ -35,7 +35,6 @@ export function Sidebar({
         <span className="brand-mark">R/</span>
         <div>
           <strong>RestClient</strong>
-          <span>LOCAL WORKSPACE</span>
         </div>
         <button
           className="icon-button settings-button"
@@ -84,9 +83,6 @@ export function Sidebar({
         onSelect={onSelect}
         onCreateCollection={onCreateCollection}
       />
-      <footer className="sidebar-footer">
-        <span className="local-dot" /> Local only · No sync
-      </footer>
     </aside>
   );
 }

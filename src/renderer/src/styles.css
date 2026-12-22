@@ -445,22 +445,6 @@ summary:focus-within .tree-actions,
   color: var(--muted);
   font-size: 12px;
 }
-.sidebar-footer {
-  flex: 0 0 35px;
-  border-top: 1px solid var(--border-soft);
-  color: #666e7c;
-  font-size: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.local-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
 .workspace-main {
   min-width: 0;
   min-height: 0;
