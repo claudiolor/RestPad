@@ -139,3 +139,7 @@ Developer signing, notarization, auto-update, and Windows/Linux installers are i
 - [Architecture](docs/architecture.md)
 - [Secret provider extension guide](docs/secret-providers.md)
 - [Postman compatibility](docs/postman-compatibility.md)
+
+## License
+
+RestPad is licensed under the [Apache License, Version 2.0](LICENSE).
