@@ -1089,7 +1089,7 @@ input[type='checkbox'] {
   color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
-  margin: -7px 0 0;
+  margin: 5px 0 0;
 }
 .settings-divider {
   border-top: 1px solid var(--border);

@@ -78,8 +78,8 @@ export function SettingsDialog({ settings, onSave, onClose, onError }: SettingsD
             />
           </label>
           <p className="field-help">
-            Enable Integrate with 1Password SDKs in 1Password → Settings → Developer. Authorization
-            is requested by your desktop app when needed.
+            Enable “Integrate with 1Password SDKs” in 1Password → Settings → Developer.
+            Authorization is requested by your desktop app when needed.
           </p>
           <button type="button" className="secondary-button" onClick={checkProvider}>
             Check provider configuration

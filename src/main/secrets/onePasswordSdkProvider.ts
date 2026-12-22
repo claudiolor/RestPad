@@ -71,7 +71,7 @@ export class OnePasswordSdkProvider implements SecretProvider {
       if (error instanceof SecretResolutionError) throw error;
       if (hasWords(error, 'not found', 'unavailable', 'desktop application')) {
         throw new SecretResolutionError(
-          '1Password desktop integration is unavailable. Open 1Password and enable Integrate with 1Password SDKs in Developer settings.',
+          '1Password desktop integration is unavailable. Open 1Password and enable “Integrate with 1Password SDKs” in Developer settings.',
         );
       }
       if (hasWords(error, 'auth', 'denied', 'reject', 'permission')) {

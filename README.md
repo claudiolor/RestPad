@@ -62,7 +62,7 @@ In the request URL, highlighted `{{variables}}` provide a faster workflow:
 ### 1Password secrets
 
 1. Open and sign in to the 1Password desktop app.
-2. In 1Password, open **Settings → Developer** and enable **Integrate with 1Password SDKs**.
+2. In 1Password, open **Settings → Developer** and enable **“Integrate with 1Password SDKs”**.
 3. Open RestClientUI **Settings** and enter your 1Password account name (as shown in its sidebar) or account UUID.
 4. Add a secret environment variable with a reference such as `op://Development/API/token`.
 5. Approve RestClientUI in the desktop authorization prompt when resolving a secret. Authorization expires after 10 minutes of inactivity or when 1Password locks.
