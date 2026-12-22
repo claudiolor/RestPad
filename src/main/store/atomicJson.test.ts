@@ -7,7 +7,7 @@ import { CorruptStoreError, JsonDocument, writeJsonAtomic } from './atomicJson';
 let directory: string;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), 'restclientui-atomic-'));
+  directory = await mkdtemp(path.join(tmpdir(), 'restpad-atomic-'));
 });
 afterEach(async () => rm(directory, { recursive: true, force: true }));
 

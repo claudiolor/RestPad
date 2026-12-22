@@ -1,5 +1,5 @@
-appId: dev.restclientui.app
-productName: RestClientUI
+appId: dev.restpad.app
+productName: RestPad
 directories:
   output: release
 files:

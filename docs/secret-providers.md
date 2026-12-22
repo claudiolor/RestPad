@@ -43,13 +43,13 @@ There is deliberately no `value` field. The store rejects any secret entry conta
 ```ts
 const client = await sdk.createClient({
   auth: new sdk.DesktopAuth(accountNameOrUuid),
-  integrationName: 'RestClientUI',
+  integrationName: 'RestPad',
   integrationVersion: '0.1.0',
 });
 const value = await client.secrets.resolve('op://vault/item/field');
 ```
 
-The account name/UUID is a non-secret app setting. The desktop app owns authorization; RestClientUI never receives or provisions a service-account token. Initialization is lazy and retried after failure. The client is recreated when the configured account changes. The current status method confirms configuration without forcing an authorization prompt; actual desktop/authorization errors are surfaced on resolution.
+The account name/UUID is a non-secret app setting. The desktop app owns authorization; RestPad never receives or provisions a service-account token. Initialization is lazy and retried after failure. The client is recreated when the configured account changes. The current status method confirms configuration without forcing an authorization prompt; actual desktop/authorization errors are surfaced on resolution.
 
 The SDK is externalized by `electron-vite` and shared-library/WASM/native assets are included/unpacked for Electron packaging. Test the packaged artifact after SDK/electron-builder changes, not only `npm run dev`.
 

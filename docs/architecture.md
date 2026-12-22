@@ -2,7 +2,7 @@
 
 ## Process boundaries
 
-RestClientUI has three execution contexts:
+RestPad has three execution contexts:
 
 1. **Main process** (`src/main/`): owns local JSON, native import dialogs, Postman mapping, environment interpolation, secret providers, and HTTP execution. Node's fetch stack is used, so browser CORS does not apply.
 2. **Sandboxed preload** (`src/preload/`): exposes individual typed operations as `window.restClient` through `contextBridge`. It never exposes `ipcRenderer`, Node imports, arbitrary channels, or arbitrary filesystem paths.
@@ -43,4 +43,4 @@ No request/response history is persisted. Only explicit request/body saves are s
 
 - Node-based unit tests cover stores, Postman import, interpolation, providers, resolver behavior, local HTTP, and history.
 - jsdom component/hook tests use mocked IPC.
-- Playwright launches the real production bundle with isolated user data and a local HTTP server. A test-only provider uses synthetic values; normal builds do not register it unless explicitly launched with `RESTCLIENTUI_TEST_SECRETS=1`.
+- Playwright launches the real production bundle with isolated user data and a local HTTP server. A test-only provider uses synthetic values; normal builds do not register it unless explicitly launched with `RESTPAD_TEST_SECRETS=1`.

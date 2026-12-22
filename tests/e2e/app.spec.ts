@@ -16,18 +16,18 @@ async function launch(userData: string): Promise<{ app: ElectronApplication; pag
     args: ['.'],
     env: {
       ...process.env,
-      RESTCLIENTUI_TEST_MODE: '1',
-      RESTCLIENTUI_USER_DATA_DIR: userData,
-      RESTCLIENTUI_TEST_SECRETS: '1',
+      RESTPAD_TEST_MODE: '1',
+      RESTPAD_USER_DATA_DIR: userData,
+      RESTPAD_TEST_SECRETS: '1',
     },
   });
   const page = await app.firstWindow();
-  await expect(page.getByText('RestClient', { exact: true })).toBeVisible();
+  await expect(page.getByText('RestPad', { exact: true })).toBeVisible();
   return { app, page };
 }
 
 test('creates, sends, versions and persists a local request with environments', async () => {
-  const userData = await mkdtemp(path.join(tmpdir(), 'restclientui-e2e-'));
+  const userData = await mkdtemp(path.join(tmpdir(), 'restpad-e2e-'));
   const server = await startHttpTestServer(async (request, response, body) => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     response.writeHead(200, { 'content-type': 'application/json' });

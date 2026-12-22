@@ -20,6 +20,6 @@ describe('cloneEnvironment bridge guard', () => {
 
   it('explains how to reload a stale preload bridge instead of invoking an undefined method', async () => {
     window.restClient = {} as RestClientApi;
-    await expect(cloneEnvironment('original')).rejects.toThrow('Close and relaunch RestClientUI');
+    await expect(cloneEnvironment('original')).rejects.toThrow('Close and relaunch RestPad');
   });
 });

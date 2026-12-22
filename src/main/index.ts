@@ -8,8 +8,8 @@ import { OnePasswordSdkProvider } from './secrets/onePasswordSdkProvider';
 import { SecretProviderRegistry } from './secrets/registry';
 import { WorkspaceStore } from './store/workspaceStore';
 
-if (process.env.RESTCLIENTUI_TEST_MODE === '1' && process.env.RESTCLIENTUI_USER_DATA_DIR) {
-  app.setPath('userData', process.env.RESTCLIENTUI_USER_DATA_DIR);
+if (process.env.RESTPAD_TEST_MODE === '1' && process.env.RESTPAD_USER_DATA_DIR) {
+  app.setPath('userData', process.env.RESTPAD_USER_DATA_DIR);
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -21,7 +21,7 @@ function createWindow(store: WorkspaceStore): BrowserWindow {
     minHeight: 700,
     show: false,
     backgroundColor: '#111318',
-    title: 'RestClientUI',
+    title: 'RestPad - Local REST Client UI',
     webPreferences: {
       preload: fileURLToPath(new URL('../preload/index.cjs', import.meta.url)),
       contextIsolation: true,
@@ -35,7 +35,7 @@ function createWindow(store: WorkspaceStore): BrowserWindow {
   registry.register(
     new OnePasswordSdkProvider(async () => (await store.settings.read()).onePasswordAccount),
   );
-  if (process.env.RESTCLIENTUI_TEST_SECRETS === '1') {
+  if (process.env.RESTPAD_TEST_SECRETS === '1') {
     registry.register({
       id: 'test',
       label: 'Test provider',

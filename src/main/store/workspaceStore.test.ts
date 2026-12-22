@@ -9,7 +9,7 @@ let directory: string;
 let store: WorkspaceStore;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), 'restclientui-store-'));
+  directory = await mkdtemp(path.join(tmpdir(), 'restpad-store-'));
   store = new WorkspaceStore(directory);
 });
 afterEach(async () => rm(directory, { recursive: true, force: true }));

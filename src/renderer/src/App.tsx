@@ -299,7 +299,7 @@ function LoadingScreen({ error, onRetry }: { error: string; onRetry(): Promise<v
   return (
     <main className="loading-screen">
       <span className="brand-mark large">R/</span>
-      <h1>RestClientUI</h1>
+      <h1>RestPad</h1>
       {error ? (
         <>
           <p className="error-text">{error}</p>

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { RestClientApi } from '../../src/shared/ipc';
 
-const executablePath = process.env.RESTCLIENTUI_PACKAGED_PATH;
-test.skip(!executablePath, 'Set RESTCLIENTUI_PACKAGED_PATH to the built macOS binary.');
+const executablePath = process.env.RESTPAD_PACKAGED_PATH;
+test.skip(!executablePath, 'Set RESTPAD_PACKAGED_PATH to the built macOS binary.');
 
 test('packaged app uses the branded application icon', async () => {
   const contentsDirectory = path.resolve(executablePath!, '..', '..');
@@ -17,16 +17,16 @@ test('packaged app uses the branded application icon', async () => {
 });
 
 test('packaged app launches and loads the external SDK without authorizing', async () => {
-  const userData = await mkdtemp(path.join(tmpdir(), 'restclientui-packaged-'));
+  const userData = await mkdtemp(path.join(tmpdir(), 'restpad-packaged-'));
   let application: Awaited<ReturnType<typeof electron.launch>> | undefined;
   try {
     application = await electron.launch({
       executablePath: executablePath!, // Guarded by test.skip above.
       args: [],
-      env: { ...process.env, RESTCLIENTUI_TEST_MODE: '1', RESTCLIENTUI_USER_DATA_DIR: userData },
+      env: { ...process.env, RESTPAD_TEST_MODE: '1', RESTPAD_USER_DATA_DIR: userData },
     });
     const page = await application.firstWindow();
-    await expect(page.getByText('RestClient', { exact: true })).toBeVisible();
+    await expect(page.getByText('RestPad', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => typeof require)).toBe('undefined');
     const status = await page.evaluate(async () => {
       const restClient = (window as unknown as { restClient: RestClientApi }).restClient;

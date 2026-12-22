@@ -4,7 +4,7 @@ Working agreement for coding agents and contributors in this repository. Follow 
 
 ## What this project is
 
-RestClientUI is a thin, local-first desktop REST API client built with Electron, React 19, and TypeScript. There is no account, cloud collection sync, telemetry, or remote Postman script execution.
+RestPad is a thin, local-first desktop REST API client built with Electron, React 19, and TypeScript. There is no account, cloud collection sync, telemetry, or remote Postman script execution.
 
 Key capabilities:
 
@@ -90,7 +90,7 @@ npm run format:check   # prettier --check .
 npm run test:unit      # vitest run (all src/**/*.test.{ts,tsx})
 npm run test:unit:watch
 npm run test:e2e       # npm run build && playwright test tests/e2e/app.spec.ts
-npm run test:packaged  # requires RESTCLIENTUI_PACKAGED_PATH + a packaged app
+npm run test:packaged  # requires RESTPAD_PACKAGED_PATH + a packaged app
 npm run build          # typecheck + electron-vite build (writes out/)
 npm run package:mac    # build + electron-builder (writes release/)
 npm test               # unit + e2e
@@ -108,7 +108,7 @@ Every change, no exceptions, ends with:
 Run these additional checks when the change warrants them:
 
 - `npm run test:e2e` when the change affects user-visible behavior, renderer UI, main-process services, preload/IPC, or the app lifecycle. It builds the production bundle first and launches real Electron against isolated temporary user data and a local HTTP server.
-- `npm run test:packaged` when changing packaging, `electron-builder.yml`, the 1Password SDK integration, or native/WASM assets. Build/package the app first and pass `RESTCLIENTUI_PACKAGED_PATH` (see `README.md`).
+- `npm run test:packaged` when changing packaging, `electron-builder.yml`, the 1Password SDK integration, or native/WASM assets. Build/package the app first and pass `RESTPAD_PACKAGED_PATH` (see `README.md`).
 - `npm run build` when the change touches Vite/electron-vite/TypeScript config or would affect production bundling.
 
 Rules:
@@ -163,7 +163,7 @@ Follow `docs/secret-providers.md`:
 - Register providers in `src/main/index.ts` through `SecretProviderRegistry`.
 - Store only `providerId` + `reference`; resolve only in main, only for the current send, never log or return resolved values through IPC, never cache between sends.
 - Validate references and convert provider errors to actionable messages without leaking secrets.
-- Tests inject fakes; never require real accounts/credentials. The synthetic test provider is only registered when `RESTCLIENTUI_TEST_SECRETS=1`.
+- Tests inject fakes; never require real accounts/credentials. The synthetic test provider is only registered when `RESTPAD_TEST_SECRETS=1`.
 - After SDK/native/packaging changes, run `npm run test:packaged`.
 
 ### Changing request execution, interpolation, or JSON bodies
@@ -208,7 +208,7 @@ Follow `docs/secret-providers.md`:
 - Colocate unit tests next to source as `*.test.ts` / `*.test.tsx`. Vitest config includes `src/**/*.test.{ts,tsx}`, runs in `node` by default, and uses `tests/setup.ts` (jest-dom, Testing Library cleanup, `Range.getClientRects` polyfill).
 - Main-process tests: pure Node modules with temp directories (see `src/main/store/*.test.ts`, `src/main/requests/*.test.ts`).
 - Renderer component/hook tests: add `// @vitest-environment jsdom`; render with Testing Library; mock `window.restClient` / typed callbacks with `vi.fn()`; assert user-visible behavior/roles rather than implementation details.
-- E2E (`tests/e2e/`): Playwright launches the real production Electron bundle (`npm run test:e2e` builds first). It uses isolated temp user data (`RESTCLIENTUI_TEST_MODE=1`, `RESTCLIENTUI_USER_DATA_DIR`), a local HTTP server, and (when enabled) the synthetic test secret provider (`RESTCLIENTUI_TEST_SECRETS=1`). Never depend on a real 1Password account or external network.
+- E2E (`tests/e2e/`): Playwright launches the real production Electron bundle (`npm run test:e2e` builds first). It uses isolated temp user data (`RESTPAD_TEST_MODE=1`, `RESTPAD_USER_DATA_DIR`), a local HTTP server, and (when enabled) the synthetic test secret provider (`RESTPAD_TEST_SECRETS=1`). Never depend on a real 1Password account or external network.
 - Tests must be deterministic and isolated (restore/clear mocks are configured). Do not weaken assertions or skip tests to make a change pass.
 
 ### Dependencies and tooling

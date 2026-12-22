@@ -12,7 +12,7 @@ const defaultClientFactory: OnePasswordClientFactory = async (account) => {
   const sdk = await import('@1password/sdk');
   return sdk.createClient({
     auth: new sdk.DesktopAuth(account),
-    integrationName: 'RestClientUI',
+    integrationName: 'RestPad',
     integrationVersion: '0.1.0',
   });
 };

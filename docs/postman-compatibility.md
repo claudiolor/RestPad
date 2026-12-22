@@ -1,12 +1,12 @@
 # Postman compatibility
 
-RestClientUI imports data, not the Postman execution runtime. Import is additive and local. Unsupported behavior produces a warning; Postman scripts are never evaluated or passed to a shell.
+RestPad imports data, not the Postman execution runtime. Import is additive and local. Unsupported behavior produces a warning; Postman scripts are never evaluated or passed to a shell.
 
 ## Collections
 
 Supported collection schema versions: **v2.0 and v2.1**.
 
-| Postman field                  | RestClientUI mapping                                                                                  |
+| Postman field                  | RestPad mapping                                                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | Nested `item` groups           | Recursive folders and requests; new internal UUIDs replace source IDs.                                |
 | `request.method`               | GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS. Other methods become GET with a warning.                |

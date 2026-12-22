@@ -11,7 +11,7 @@ let store: WorkspaceStore;
 let history: BodyHistoryService;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), 'restclientui-history-'));
+  directory = await mkdtemp(path.join(tmpdir(), 'restpad-history-'));
   store = new WorkspaceStore(directory);
   let tick = 0;
   history = new BodyHistoryService(store, () => new Date(Date.UTC(2026, 0, 1, 0, 0, tick++)));

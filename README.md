@@ -1,6 +1,6 @@
-# RestClientUI
+# RestPad - Local REST Client UI
 
-A thin, local-first desktop REST client built with Electron, React, and TypeScript. No account, cloud collection sync, telemetry, or remote Postman script execution.
+RestPad is a thin, local-first desktop REST client built with Electron, React, and TypeScript. No account, cloud collection sync, telemetry.
 
 ## Features
 
@@ -63,9 +63,9 @@ In the request URL, highlighted `{{variables}}` provide a faster workflow:
 
 1. Open and sign in to the 1Password desktop app.
 2. In 1Password, open **Settings → Developer** and enable **“Integrate with 1Password SDKs”**.
-3. Open RestClientUI **Settings** and enter your 1Password account name (as shown in its sidebar) or account UUID.
+3. Open RestPad **Settings** and enter your 1Password account name (as shown in its sidebar) or account UUID.
 4. Add a secret environment variable with a reference such as `op://Development/API/token`.
-5. Approve RestClientUI in the desktop authorization prompt when resolving a secret. Authorization expires after 10 minutes of inactivity or when 1Password locks.
+5. Approve RestPad in the desktop authorization prompt when resolving a secret. Authorization expires after 10 minutes of inactivity or when 1Password locks.
 
 Only the provider ID and `op://` reference are stored. Resolved values remain in Electron's main process for the request, are not cached between requests, and are never returned to the renderer as environment values. The authenticated SDK client may remain in main-process memory for its authorized session.
 
@@ -107,7 +107,7 @@ In **Versions**, save the current draft with a name, rename/delete named version
 Normal macOS data lives under:
 
 ```text
-~/Library/Application Support/RestClientUI/workspace/
+~/Library/Application Support/RestPad/workspace/
 ```
 
 Collections, environments, settings, and per-request history are separate JSON documents. Updates use same-directory temporary files and atomic renames. Secret environment entries are schema-checked to reject accidental plaintext values. Never treat the whole workspace as encrypted storage: ordinary text variables and request fields are not encrypted.
@@ -129,7 +129,7 @@ Unsigned arm64 DMG and ZIP artifacts are written to `release/`. The native appli
 Verify the actual packaged app, branded icon, and external SDK loading without an authorization prompt:
 
 ```sh
-RESTCLIENTUI_PACKAGED_PATH="$PWD/release/mac-arm64/RestClientUI.app/Contents/MacOS/RestClientUI" npm run test:packaged
+RESTPAD_PACKAGED_PATH="$PWD/release/mac-arm64/RestPad.app/Contents/MacOS/RestPad" npm run test:packaged
 ```
 
 Developer signing, notarization, auto-update, and Windows/Linux installers are intentionally out of scope for this first release. An unsigned local build is suitable for development, not broad distribution.

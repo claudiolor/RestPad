@@ -34,7 +34,7 @@ describe('Postman environment import', () => {
     expect(environment.variables[3]?.enabled).toBe(false);
     expect(warnings.join('\n')).toContain('plaintext was discarded');
     expect(JSON.stringify(environment)).not.toContain('DO_NOT_PERSIST');
-    const directory = await mkdtemp(path.join(tmpdir(), 'restclientui-import-'));
+    const directory = await mkdtemp(path.join(tmpdir(), 'restpad-import-'));
     try {
       const store = new WorkspaceStore(directory);
       await store.environments.write([environment]);

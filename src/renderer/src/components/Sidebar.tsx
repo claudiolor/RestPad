@@ -34,7 +34,7 @@ export function Sidebar({
       <div className="brand">
         <span className="brand-mark">R/</span>
         <div>
-          <strong>RestClient</strong>
+          <strong>RestPad</strong>
         </div>
         <button
           className="icon-button settings-button"

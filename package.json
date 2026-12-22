@@ -1,11 +1,11 @@
 {
-  "name": "restclientui",
-  "productName": "RestClientUI",
+  "name": "restpad",
+  "productName": "RestPad",
   "version": "0.1.0",
-  "description": "A local-first desktop REST client with environments, body history, and pluggable secrets.",
+  "description": "RestPad - Local REST Client UI: a local-first desktop REST client with environments, body history, and pluggable secrets.",
   "type": "module",
   "main": "./out/main/index.js",
-  "author": "RestClientUI contributors",
+  "author": "RestPad contributors",
   "license": "MIT",
   "scripts": {
     "dev": "electron-vite dev",
