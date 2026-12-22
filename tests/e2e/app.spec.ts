@@ -28,7 +28,8 @@ async function launch(userData: string): Promise<{ app: ElectronApplication; pag
 
 test('creates, sends, versions and persists a local request with environments', async () => {
   const userData = await mkdtemp(path.join(tmpdir(), 'restclientui-e2e-'));
-  const server = await startHttpTestServer((request, response, body) => {
+  const server = await startHttpTestServer(async (request, response, body) => {
+    await new Promise((resolve) => setTimeout(resolve, 150));
     response.writeHead(200, { 'content-type': 'application/json' });
     response.end(
       JSON.stringify({
@@ -248,8 +249,21 @@ test('creates, sends, versions and persists a local request with environments', 
     await expect(page.getByLabel('Auth type')).toHaveValue('inherit');
     await page.getByRole('button', { name: /^Save ⌘S$/ }).click();
     await expect(page.getByText('Unsaved changes')).toHaveCount(0);
-    await page.getByRole('button', { name: /Send/ }).click();
+    const sendButton = page.getByRole('button', { name: /Send/ });
+    const sendBounds = await sendButton.boundingBox();
+    await sendButton.click();
+    const progress = page.getByRole('status');
+    await expect(progress).toHaveText('Sending request…');
+    await expect(progress).toHaveClass('response-loading');
+    await expect(progress.locator('.request-spinner')).toBeVisible();
+    await expect(page.locator('.send-progress')).toHaveCount(0);
+    const cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
+    await expect(cancelButton).toBeVisible();
+    const cancelBounds = await cancelButton.boundingBox();
+    expect(cancelBounds?.width).toBe(sendBounds?.width);
+    expect(cancelBounds?.height).toBe(sendBounds?.height);
     await expect(page.getByText('200 OK')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Send/ })).toBeVisible();
     const responseBody = page.getByLabel('Response body');
     await expect(responseBody).toContainText('"method": "POST"');
     await expect(responseBody).toContainText('"body": "{\\"iteration\\":1}\\n"');

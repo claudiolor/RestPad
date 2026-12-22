@@ -23,7 +23,6 @@ export function ResponsePanel({ response, sending }: ResponsePanelProps) {
     <section className="response-panel" aria-label="Response">
       <header className="response-header">
         <h2>Response</h2>
-        {sending && <span className="status-pill">Sending…</span>}
         {response?.ok && (
           <div className="response-metrics">
             <span className={response.status < 400 ? 'success-text' : 'error-text'}>
@@ -35,6 +34,12 @@ export function ResponsePanel({ response, sending }: ResponsePanelProps) {
         )}
       </header>
 
+      {sending && (
+        <div className="response-loading" role="status">
+          <span className="request-spinner" aria-hidden="true" />
+          <span>Sending request…</span>
+        </div>
+      )}
       {!response && !sending && (
         <div className="empty-state compact">Send a request to inspect its response.</div>
       )}

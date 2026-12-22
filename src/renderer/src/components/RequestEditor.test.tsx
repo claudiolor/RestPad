@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import type { HttpMethod, RequestDefinition } from '../../../shared/models';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { RestClientApi } from '../../../shared/ipc';
+import type { HttpMethod, RequestDefinition, SendRequestResult } from '../../../shared/models';
 import { RequestEditor } from './RequestEditor';
 
 const request: RequestDefinition = {
@@ -36,6 +37,53 @@ function props(method: HttpMethod): Parameters<typeof RequestEditor>[0] {
     onManageEnvironments: vi.fn(),
   };
 }
+
+afterEach(() => {
+  delete (window as Partial<Window>).restClient;
+});
+
+describe('RequestEditor request execution', () => {
+  it('shows progress in the response body until the request completes', async () => {
+    let complete!: (result: SendRequestResult) => void;
+    const pending = new Promise<SendRequestResult>((resolve) => {
+      complete = resolve;
+    });
+    window.restClient = {
+      sendRequest: vi.fn().mockReturnValue(pending),
+      cancelRequest: vi.fn().mockResolvedValue(undefined),
+    } as unknown as RestClientApi;
+    render(<RequestEditor {...props('GET')} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Send/ }));
+
+    const progress = screen.getByRole('status');
+    expect(progress).toHaveTextContent('Sending request…');
+    expect(progress).toHaveClass('response-loading');
+    expect(progress.querySelector('.request-spinner')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('send-button');
+    expect(document.querySelector('.send-progress')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Send/ })).not.toBeInTheDocument();
+
+    await act(async () => {
+      complete({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        headers: [],
+        body: '',
+        isJson: false,
+        durationMs: 1,
+        byteCount: 0,
+        finalUrl: request.url,
+      });
+      await pending;
+    });
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Send/ })).toBeVisible();
+  });
+});
 
 describe('RequestEditor discard action', () => {
   it('shows only for dirty requests and discards only after confirmation', () => {
