@@ -13,10 +13,15 @@ asarUnpack:
   - '**/*.so'
   - '**/*.dll'
 mac:
+  icon: build/icon.icns
   identity: null
   target:
     - target: dmg
       arch: [arm64]
     - target: zip
       arch: [arm64]
+win:
+  icon: build/icon.ico
+linux:
+  icon: build/icons
 npmRebuild: false

@@ -124,7 +124,9 @@ See [Postman compatibility](docs/postman-compatibility.md) for the exact support
 npm run package:mac
 ```
 
-Unsigned arm64 DMG and ZIP artifacts are written to `release/`. Verify the actual packaged app and external SDK loading without an authorization prompt:
+Unsigned arm64 DMG and ZIP artifacts are written to `release/`. The native application icons use the sidebar's R/ brand from `build/icon.svg`; development also applies the matching PNG to the macOS Dock. Windows and Linux icon assets are configured in `build/icon.ico` and `build/icons/`, respectively.
+
+Verify the actual packaged app, branded icon, and external SDK loading without an authorization prompt:
 
 ```sh
 RESTCLIENTUI_PACKAGED_PATH="$PWD/release/mac-arm64/RestClientUI.app/Contents/MacOS/RestClientUI" npm run test:packaged

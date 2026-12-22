@@ -1,11 +1,20 @@
 import { test, expect, _electron as electron } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { RestClientApi } from '../../src/shared/ipc';
 
 const executablePath = process.env.RESTCLIENTUI_PACKAGED_PATH;
 test.skip(!executablePath, 'Set RESTCLIENTUI_PACKAGED_PATH to the built macOS binary.');
+
+test('packaged app uses the branded application icon', async () => {
+  const contentsDirectory = path.resolve(executablePath!, '..', '..');
+  const infoPlist = await readFile(path.join(contentsDirectory, 'Info.plist'), 'utf8');
+  expect(infoPlist).toMatch(/<key>CFBundleIconFile<\/key>\s*<string>icon\.icns<\/string>/);
+  expect((await stat(path.join(contentsDirectory, 'Resources', 'icon.icns'))).size).toBeGreaterThan(
+    0,
+  );
+});
 
 test('packaged app launches and loads the external SDK without authorizing', async () => {
   const userData = await mkdtemp(path.join(tmpdir(), 'restclientui-packaged-'));

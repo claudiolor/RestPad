@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="192" fill="#b6f36b"/>
+  <text
+    x="512"
+    y="512"
+    fill="#142007"
+    font-family="Inter, Arial, Helvetica, sans-serif"
+    font-size="344"
+    font-weight="800"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >R/</text>
+</svg>

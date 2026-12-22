@@ -60,6 +60,9 @@ function createWindow(store: WorkspaceStore): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  if (!app.isPackaged && process.platform === 'darwin') {
+    app.dock?.setIcon(path.join(app.getAppPath(), 'build/icon.png'));
+  }
   const dataDirectory = path.join(app.getPath('userData'), 'workspace');
   createWindow(new WorkspaceStore(dataDirectory));
   app.on('activate', () => {
