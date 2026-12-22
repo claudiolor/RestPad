@@ -5,8 +5,14 @@ import { ParentAuthDialog, type ParentAuthDialogProps } from './ParentAuthDialog
 
 function props(overrides: Partial<ParentAuthDialogProps> = {}): ParentAuthDialogProps {
   return {
-    collectionId: 'collection', folderId: null, name: 'API', auth: undefined,
-    onSave: vi.fn().mockResolvedValue(undefined), onClose: vi.fn(), onError: vi.fn(), ...overrides,
+    collectionId: 'collection',
+    folderId: null,
+    name: 'API',
+    auth: undefined,
+    onSave: vi.fn().mockResolvedValue(undefined),
+    onClose: vi.fn(),
+    onError: vi.fn(),
+    ...overrides,
   };
 }
 
@@ -30,7 +36,12 @@ describe('ParentAuthDialog', () => {
     fireEvent.change(screen.getByLabelText('Auth type'), { target: { value: 'bearer' } });
     fireEvent.change(screen.getByLabelText('Bearer token'), { target: { value: '{{apiToken}}' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save authentication' }));
-    await waitFor(() => expect(input.onSave).toHaveBeenCalledWith('collection', 'nested', { type: 'bearer', token: '{{apiToken}}' }));
+    await waitFor(() =>
+      expect(input.onSave).toHaveBeenCalledWith('collection', 'nested', {
+        type: 'bearer',
+        token: '{{apiToken}}',
+      }),
+    );
     expect(input.onClose).toHaveBeenCalledTimes(1);
   });
 

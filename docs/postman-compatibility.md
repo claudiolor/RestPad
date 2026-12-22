@@ -6,18 +6,18 @@ RestClientUI imports data, not the Postman execution runtime. Import is additive
 
 Supported collection schema versions: **v2.0 and v2.1**.
 
-| Postman field | RestClientUI mapping |
-| --- | --- |
-| Nested `item` groups | Recursive folders and requests; new internal UUIDs replace source IDs. |
-| `request.method` | GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS. Other methods become GET with a warning. |
-| String URL | Raw URL. |
-| Object URL | Raw URL, plus query entries and disabled flags. Object components are reconstructed if raw is absent. |
-| `header` | Header entries, including disabled flags. |
-| Raw body | Raw text body; JSON language option maps to JSON formatting/content type. |
-| `urlencoded` body | Editable key/value entries and enabled flags. |
-| `formdata` text fields | Editable text form fields and enabled flags. |
-| `formdata` file fields | Empty text field with warning; no source file is attached/read. |
-| Collection/folder/request auth | Inherit, no auth, basic, bearer, and header/query API-key. |
+| Postman field                  | RestClientUI mapping                                                                                  |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Nested `item` groups           | Recursive folders and requests; new internal UUIDs replace source IDs.                                |
+| `request.method`               | GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS. Other methods become GET with a warning.                |
+| String URL                     | Raw URL.                                                                                              |
+| Object URL                     | Raw URL, plus query entries and disabled flags. Object components are reconstructed if raw is absent. |
+| `header`                       | Header entries, including disabled flags.                                                             |
+| Raw body                       | Raw text body; JSON language option maps to JSON formatting/content type.                             |
+| `urlencoded` body              | Editable key/value entries and enabled flags.                                                         |
+| `formdata` text fields         | Editable text form fields and enabled flags.                                                          |
+| `formdata` file fields         | Empty text field with warning; no source file is attached/read.                                       |
+| Collection/folder/request auth | Inherit, no auth, basic, bearer, and header/query API-key.                                            |
 
 If a request has both a raw query string and query entries, query entries are authoritative at send time. This prevents disabled imported parameters from being sent or enabled parameters from being duplicated.
 

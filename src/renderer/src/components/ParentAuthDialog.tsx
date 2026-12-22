@@ -16,8 +16,10 @@ export interface ParentAuthDialogProps {
 export function ParentAuthDialog(props: ParentAuthDialogProps) {
   const isCollection = props.folderId === null;
   const initial: AuthConfig = isCollection
-    ? props.auth && props.auth.type !== 'inherit' ? props.auth : { type: 'none' }
-    : props.auth ?? { type: 'inherit' };
+    ? props.auth && props.auth.type !== 'inherit'
+      ? props.auth
+      : { type: 'none' }
+    : (props.auth ?? { type: 'inherit' });
   const [draft, setDraft] = useState<AuthConfig>(() => structuredClone(initial));
   const [busy, setBusy] = useState(false);
   const save = async () => {
@@ -31,14 +33,31 @@ export function ParentAuthDialog(props: ParentAuthDialogProps) {
       setBusy(false);
     }
   };
-  return <Dialog title={`${isCollection ? 'Collection' : 'Folder'} authentication · ${props.name}`} onClose={props.onClose}>
-    <div className="form-stack">
-      <p className="field-help">{isCollection
-        ? 'Folders and requests set to Inherit from parent use this collection’s authentication unless a closer folder or request overrides it.'
-        : 'Requests inheriting authentication use the nearest configured folder, then the collection. An explicit request setting overrides all parents.'}</p>
-      <AuthEditor auth={draft} onChange={setDraft} allowInherit={!isCollection} />
-      <p className="field-help">Values are stored in collections.json. Use {'{{secretVariable}}'} for provider-backed secrets; resolved values are never stored here.</p>
-      <div className="dialog-actions"><button className="secondary-button" disabled={busy} onClick={props.onClose}>Cancel</button><button className="primary-button" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save authentication'}</button></div>
-    </div>
-  </Dialog>;
+  return (
+    <Dialog
+      title={`${isCollection ? 'Collection' : 'Folder'} authentication · ${props.name}`}
+      onClose={props.onClose}
+    >
+      <div className="form-stack">
+        <p className="field-help">
+          {isCollection
+            ? 'Folders and requests set to Inherit from parent use this collection’s authentication unless a closer folder or request overrides it.'
+            : 'Requests inheriting authentication use the nearest configured folder, then the collection. An explicit request setting overrides all parents.'}
+        </p>
+        <AuthEditor auth={draft} onChange={setDraft} allowInherit={!isCollection} />
+        <p className="field-help">
+          Values are stored in collections.json. Use {'{{secretVariable}}'} for provider-backed
+          secrets; resolved values are never stored here.
+        </p>
+        <div className="dialog-actions">
+          <button className="secondary-button" disabled={busy} onClick={props.onClose}>
+            Cancel
+          </button>
+          <button className="primary-button" disabled={busy} onClick={() => void save()}>
+            {busy ? 'Saving…' : 'Save authentication'}
+          </button>
+        </div>
+      </div>
+    </Dialog>
+  );
 }

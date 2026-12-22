@@ -31,6 +31,7 @@ Useful checks:
 ```sh
 npm run typecheck
 npm run lint
+npm run format:check
 npm run test:unit
 npm run test:e2e
 npm run build
@@ -84,10 +85,10 @@ Set **Body type → Raw** and **Format → JSON** to use the CodeMirror editor w
 
 Editor actions are available from the toolbar and keyboard:
 
-| Action | macOS | Other platforms |
-| --- | --- | --- |
-| Toggle comment/uncomment on selected lines | `Cmd+/` | `Ctrl+/` |
-| Format JSON/JSONC | `Cmd+Shift+F` | `Ctrl+Shift+F` |
+| Action                                     | macOS         | Other platforms |
+| ------------------------------------------ | ------------- | --------------- |
+| Toggle comment/uncomment on selected lines | `Cmd+/`       | `Ctrl+/`        |
+| Format JSON/JSONC                          | `Cmd+Shift+F` | `Ctrl+Shift+F`  |
 
 Comments appear in muted gray italics. Formatting uses two-space indentation, preserves comments, and accepts trailing commas. Invalid JSON/JSONC produces an inline error without changing the document. Repeating a format that makes no changes does not create an editor change event.
 

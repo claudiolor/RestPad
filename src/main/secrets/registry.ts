@@ -4,7 +4,8 @@ export class SecretProviderRegistry {
   private readonly providers = new Map<string, SecretProvider>();
 
   register(provider: SecretProvider): void {
-    if (this.providers.has(provider.id)) throw new Error(`Secret provider already registered: ${provider.id}`);
+    if (this.providers.has(provider.id))
+      throw new Error(`Secret provider already registered: ${provider.id}`);
     this.providers.set(provider.id, provider);
   }
 

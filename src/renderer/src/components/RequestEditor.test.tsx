@@ -5,14 +5,35 @@ import type { HttpMethod, RequestDefinition } from '../../../shared/models';
 import { RequestEditor } from './RequestEditor';
 
 const request: RequestDefinition = {
-  id: 'request', name: 'Create user', method: 'POST', url: 'https://example.test', query: [], headers: [], auth: { type: 'none' }, body: { kind: 'raw', content: '{}', language: 'json' },
+  id: 'request',
+  name: 'Create user',
+  method: 'POST',
+  url: 'https://example.test',
+  query: [],
+  headers: [],
+  auth: { type: 'none' },
+  body: { kind: 'raw', content: '{}', language: 'json' },
 };
 
 function props(method: HttpMethod): Parameters<typeof RequestEditor>[0] {
   return {
-    request: { ...request, method }, collectionId: 'collection', environment: null, environmentId: null,
-    dirty: false, saving: false, versions: [], automaticLimit: 5,
-    onChange: vi.fn(), onSave: vi.fn(), onDiscard: vi.fn(), onSaveNamed: vi.fn(), onRenameVersion: vi.fn(), onDeleteVersion: vi.fn(), onError: vi.fn(), onSaveEnvironment: vi.fn(), onManageEnvironments: vi.fn(),
+    request: { ...request, method },
+    collectionId: 'collection',
+    environment: null,
+    environmentId: null,
+    dirty: false,
+    saving: false,
+    versions: [],
+    automaticLimit: 5,
+    onChange: vi.fn(),
+    onSave: vi.fn(),
+    onDiscard: vi.fn(),
+    onSaveNamed: vi.fn(),
+    onRenameVersion: vi.fn(),
+    onDeleteVersion: vi.fn(),
+    onError: vi.fn(),
+    onSaveEnvironment: vi.fn(),
+    onManageEnvironments: vi.fn(),
   };
 }
 
@@ -28,7 +49,9 @@ describe('RequestEditor discard action', () => {
     expect(discard.parentElement).toHaveClass('dirty-actions');
     expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
     fireEvent.click(discard);
-    expect(confirm).toHaveBeenCalledWith('Discard unsaved changes to “Create user”? Every request field will return to its last saved state.');
+    expect(confirm).toHaveBeenCalledWith(
+      'Discard unsaved changes to “Create user”? Every request field will return to its last saved state.',
+    );
     expect(editorProps.onDiscard).toHaveBeenCalledTimes(1);
     confirm.mockReturnValue(false);
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
@@ -67,9 +90,16 @@ describe('RequestEditor discard action', () => {
 });
 
 describe('RequestEditor default tabs', () => {
-  it.each([['POST', 'body'], ['PUT', 'body'], ['PATCH', 'body'], ['GET', 'params']] as const)('opens %s on the %s tab', (method, tab) => {
+  it.each([
+    ['POST', 'body'],
+    ['PUT', 'body'],
+    ['PATCH', 'body'],
+    ['GET', 'params'],
+  ] as const)('opens %s on the %s tab', (method, tab) => {
     render(<RequestEditor {...props(method)} />);
-    expect(screen.getByRole('button', { name: tab === 'body' ? 'Body' : 'Params' })).toHaveClass('active');
+    expect(screen.getByRole('button', { name: tab === 'body' ? 'Body' : 'Params' })).toHaveClass(
+      'active',
+    );
   });
 
   it('opens Body when changing a request to POST and Params when changing back to GET', () => {

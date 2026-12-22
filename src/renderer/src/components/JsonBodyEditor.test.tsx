@@ -5,11 +5,14 @@ import { formatJsonDocument, JsonBodyEditor } from './JsonBodyEditor';
 
 describe('formatJsonDocument', () => {
   it('formats JSON with two-space indentation', () => {
-    expect(formatJsonDocument('{"one":1,"values":[true,null]}')).toBe('{\n  "one": 1,\n  "values": [\n    true,\n    null\n  ]\n}');
+    expect(formatJsonDocument('{"one":1,"values":[true,null]}')).toBe(
+      '{\n  "one": 1,\n  "values": [\n    true,\n    null\n  ]\n}',
+    );
   });
 
   it('preserves line and block comments and allows trailing commas', () => {
-    const source = '{\n// API token returned by the provider\n"token":"{{token}}",/* retained */\n"enabled":true,\n}';
+    const source =
+      '{\n// API token returned by the provider\n"token":"{{token}}",/* retained */\n"enabled":true,\n}';
     const formatted = formatJsonDocument(source);
     expect(formatted).toContain('// API token returned by the provider');
     expect(formatted).toContain('/* retained */');

@@ -8,7 +8,9 @@ export function getClient(): RestClientApi {
 export async function cloneEnvironment(environmentId: string) {
   const client = getClient();
   if (typeof client.cloneEnvironment !== 'function') {
-    throw new Error('Environment cloning needs the updated desktop bridge. Close and relaunch RestClientUI (and restart the development process if running npm run dev), then try again.');
+    throw new Error(
+      'Environment cloning needs the updated desktop bridge. Close and relaunch RestClientUI (and restart the development process if running npm run dev), then try again.',
+    );
   }
   return client.cloneEnvironment(environmentId);
 }

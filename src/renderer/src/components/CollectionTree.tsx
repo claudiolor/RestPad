@@ -1,9 +1,4 @@
-import type {
-  Collection,
-  CollectionNode,
-  FolderNode,
-  RequestNode,
-} from '../../../shared/models';
+import type { Collection, CollectionNode, FolderNode, RequestNode } from '../../../shared/models';
 import { Icon } from './Icon';
 import { OptionsMenu, type OptionsMenuItem } from './OptionsMenu';
 
@@ -79,12 +74,7 @@ export function CollectionTree(props: CollectionTreeProps) {
               </span>
               <OptionsMenu name={collection.name} actions={actions} />
             </summary>
-            <NodeList
-              nodes={collection.items}
-              collection={collection}
-              depth={0}
-              {...props}
-            />
+            <NodeList nodes={collection.items} collection={collection} depth={0} {...props} />
           </details>
         );
       })}
@@ -103,43 +93,24 @@ export function CollectionTree(props: CollectionTreeProps) {
 function NodeList({ nodes, collection, depth, ...props }: NodeListProps) {
   return (
     <div>
-      {nodes.map((node) => node.kind === 'folder' ? (
-        <FolderItem
-          key={node.id}
-          node={node}
-          collection={collection}
-          depth={depth}
-          {...props}
-        />
-      ) : (
-        <RequestItem
-          key={node.id}
-          node={node}
-          collection={collection}
-          depth={depth}
-          {...props}
-        />
-      ))}
+      {nodes.map((node) =>
+        node.kind === 'folder' ? (
+          <FolderItem key={node.id} node={node} collection={collection} depth={depth} {...props} />
+        ) : (
+          <RequestItem key={node.id} node={node} collection={collection} depth={depth} {...props} />
+        ),
+      )}
     </div>
   );
 }
 
-function RequestItem({
-  node,
-  collection,
-  depth,
-  ...props
-}: NodeItemProps & { node: RequestNode }) {
+function RequestItem({ node, collection, depth, ...props }: NodeItemProps & { node: RequestNode }) {
   return (
     <div
       className={`request-tree-row${props.selectedRequestId === node.id ? ' selected' : ''}`}
       style={{ paddingLeft: `${18 + depth * 14}px` }}
     >
-      <button
-        className="request-select"
-        onClick={() => props.onSelect(node.id)}
-        title={node.name}
-      >
+      <button className="request-select" onClick={() => props.onSelect(node.id)} title={node.name}>
         <span className={`method-label method-${node.method.toLowerCase()}`}>
           {node.method.slice(0, 3)}
         </span>
@@ -164,12 +135,7 @@ function RequestItem({
   );
 }
 
-function FolderItem({
-  node,
-  collection,
-  depth,
-  ...props
-}: NodeItemProps & { node: FolderNode }) {
+function FolderItem({ node, collection, depth, ...props }: NodeItemProps & { node: FolderNode }) {
   const actions: OptionsMenuItem[] = [
     {
       text: 'Add request',
@@ -205,12 +171,7 @@ function FolderItem({
         <span>{node.name}</span>
         <OptionsMenu name={node.name} actions={actions} />
       </summary>
-      <NodeList
-        nodes={node.items}
-        collection={collection}
-        depth={depth + 1}
-        {...props}
-      />
+      <NodeList nodes={node.items} collection={collection} depth={depth + 1} {...props} />
     </details>
   );
 }

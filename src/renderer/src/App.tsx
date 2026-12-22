@@ -81,15 +81,15 @@ export default function App() {
   };
 
   const deleteNode = async (collectionId: string, node: CollectionNode) => {
-    const contentsWarning = node.kind === 'folder'
-      ? ' Its contents and body history will also be deleted.'
-      : '';
+    const contentsWarning =
+      node.kind === 'folder' ? ' Its contents and body history will also be deleted.' : '';
     if (!window.confirm(`Delete ${node.kind} “${node.name}”?${contentsWarning}`)) return;
 
     try {
       await getClient().deleteNode(collectionId, node.id);
-      const selectedRequestDeleted = node.id === app.selectedRequestId
-        || (node.kind === 'folder' && containsRequest(node, app.selectedRequestId));
+      const selectedRequestDeleted =
+        node.id === app.selectedRequestId ||
+        (node.kind === 'folder' && containsRequest(node, app.selectedRequestId));
       if (selectedRequestDeleted) app.selectRequest(null);
       await app.refresh();
     } catch (error) {
@@ -148,9 +148,10 @@ export default function App() {
   }
 
   const { workspace } = app;
-  const activeEnvironment = workspace.environments.find(
-    (environment) => environment.id === workspace.settings.activeEnvironmentId,
-  ) ?? null;
+  const activeEnvironment =
+    workspace.environments.find(
+      (environment) => environment.id === workspace.settings.activeEnvironmentId,
+    ) ?? null;
   const selectedRequest = app.request;
 
   const createCollection = () => {
@@ -178,7 +179,8 @@ export default function App() {
   const deleteCollection = (collectionId: string) => {
     const collection = workspace.collections.find((candidate) => candidate.id === collectionId);
     if (!collection) return;
-    if (!window.confirm(`Delete collection “${collection.name}” and all request body history?`)) return;
+    if (!window.confirm(`Delete collection “${collection.name}” and all request body history?`))
+      return;
 
     void runAndRefresh(() => getClient().deleteCollection(collectionId))
       .then(() => {
@@ -201,12 +203,13 @@ export default function App() {
         treeProps={{
           onRenameCollection: renameCollection,
           onDeleteCollection: deleteCollection,
-          onEditAuth: (collectionId, parent) => setParentAuth({
-            collectionId,
-            folderId: 'kind' in parent ? parent.id : null,
-            name: parent.name,
-            auth: parent.auth,
-          }),
+          onEditAuth: (collectionId, parent) =>
+            setParentAuth({
+              collectionId,
+              folderId: 'kind' in parent ? parent.id : null,
+              name: parent.name,
+              auth: parent.auth,
+            }),
           onCreateRequest: createRequest,
           onCreateFolder: createFolder,
           onRenameNode: renameNode,
@@ -324,7 +327,9 @@ function WelcomeScreen() {
         </div>
         <div className="feature-list">
           <span>02</span>
-          <p>Use <code>{'{{variable}}'}</code> in URLs, headers, bodies, and auth.</p>
+          <p>
+            Use <code>{'{{variable}}'}</code> in URLs, headers, bodies, and auth.
+          </p>
         </div>
         <div className="feature-list">
           <span>03</span>
@@ -340,7 +345,9 @@ function Notice({ notice, onDismiss }: { notice: AppNotice; onDismiss(): void })
     <div className="notice" role={notice.title === 'Something went wrong' ? 'alert' : 'status'}>
       <div>
         <strong>{notice.title}</strong>
-        {notice.messages.map((message, index) => <p key={index}>{message}</p>)}
+        {notice.messages.map((message, index) => (
+          <p key={index}>{message}</p>
+        ))}
       </div>
       <button aria-label="Dismiss notification" onClick={onDismiss}>
         <Icon name="close" />

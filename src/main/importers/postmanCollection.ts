@@ -1,4 +1,13 @@
-import type { AuthConfig, BodyConfig, Collection, CollectionNode, FolderNode, HttpMethod, KeyValueEntry, RequestNode } from '../../shared/models';
+import type {
+  AuthConfig,
+  BodyConfig,
+  Collection,
+  CollectionNode,
+  FolderNode,
+  HttpMethod,
+  KeyValueEntry,
+  RequestNode,
+} from '../../shared/models';
 import { createKeyValue, newId } from '../../shared/models';
 import { formatWarnings, record, stringValue, type ImportWarning } from './importTypes';
 
@@ -14,24 +23,41 @@ function authAttributes(value: unknown): Map<string, string> {
   return result;
 }
 
-function importAuth(value: unknown, itemName: string, warnings: ImportWarning[], inheritedByDefault = true): AuthConfig | undefined {
+function importAuth(
+  value: unknown,
+  itemName: string,
+  warnings: ImportWarning[],
+  inheritedByDefault = true,
+): AuthConfig | undefined {
   const auth = record(value);
   if (!auth) return inheritedByDefault ? { type: 'inherit' } : undefined;
   const authType = typeof auth.type === 'string' ? auth.type : 'unknown';
   const parameters = authAttributes(auth[authType]);
   switch (authType) {
-    case 'noauth': return { type: 'none' };
-    case 'inherit': return { type: 'inherit' };
-    case 'basic': return { type: 'basic', username: parameters.get('username') ?? '', password: parameters.get('password') ?? '' };
-    case 'bearer': return { type: 'bearer', token: parameters.get('token') ?? '' };
-    case 'apikey': return {
-      type: 'apiKey',
-      key: parameters.get('key') ?? '',
-      value: parameters.get('value') ?? '',
-      in: parameters.get('in') === 'query' ? 'query' : 'header',
-    };
+    case 'noauth':
+      return { type: 'none' };
+    case 'inherit':
+      return { type: 'inherit' };
+    case 'basic':
+      return {
+        type: 'basic',
+        username: parameters.get('username') ?? '',
+        password: parameters.get('password') ?? '',
+      };
+    case 'bearer':
+      return { type: 'bearer', token: parameters.get('token') ?? '' };
+    case 'apikey':
+      return {
+        type: 'apiKey',
+        key: parameters.get('key') ?? '',
+        value: parameters.get('value') ?? '',
+        in: parameters.get('in') === 'query' ? 'query' : 'header',
+      };
     default:
-      warnings.push({ item: itemName, message: `Unsupported auth type “${authType}” was imported as No Auth.` });
+      warnings.push({
+        item: itemName,
+        message: `Unsupported auth type “${authType}” was imported as No Auth.`,
+      });
       return { type: 'none' };
   }
 }
@@ -41,7 +67,13 @@ function importKeyValues(value: unknown): KeyValueEntry[] {
   return value.flatMap((candidate) => {
     const entry = record(candidate);
     if (!entry) return [];
-    return [createKeyValue({ key: stringValue(entry.key), value: stringValue(entry.value), enabled: entry.disabled !== true })];
+    return [
+      createKeyValue({
+        key: stringValue(entry.key),
+        value: stringValue(entry.value),
+        enabled: entry.disabled !== true,
+      }),
+    ];
   });
 }
 
@@ -53,7 +85,10 @@ function importUrl(value: unknown): { raw: string; query: KeyValueEntry[] } {
   const protocol = stringValue(url.protocol, 'http');
   const host = Array.isArray(url.host) ? url.host.map(String).join('.') : stringValue(url.host);
   const route = Array.isArray(url.path) ? url.path.map(String).join('/') : stringValue(url.path);
-  return { raw: `${protocol}://${host}${route ? `/${route.replace(/^\//, '')}` : ''}`, query: importKeyValues(url.query) };
+  return {
+    raw: `${protocol}://${host}${route ? `/${route.replace(/^\//, '')}` : ''}`,
+    query: importKeyValues(url.query),
+  };
 }
 
 function importBody(value: unknown, itemName: string, warnings: ImportWarning[]): BodyConfig {
@@ -62,32 +97,60 @@ function importBody(value: unknown, itemName: string, warnings: ImportWarning[])
   if (body.mode === 'raw') {
     const options = record(body.options);
     const raw = record(options?.raw);
-    return { kind: 'raw', content: stringValue(body.raw), language: raw?.language === 'json' ? 'json' : 'text' };
+    return {
+      kind: 'raw',
+      content: stringValue(body.raw),
+      language: raw?.language === 'json' ? 'json' : 'text',
+    };
   }
-  if (body.mode === 'urlencoded') return { kind: 'urlencoded', entries: importKeyValues(body.urlencoded) };
+  if (body.mode === 'urlencoded')
+    return { kind: 'urlencoded', entries: importKeyValues(body.urlencoded) };
   if (body.mode === 'formdata') {
-    const entries = Array.isArray(body.formdata) ? body.formdata.flatMap((candidate) => {
-      const entry = record(candidate);
-      if (!entry) return [];
-      if (entry.type === 'file') {
-        warnings.push({ item: itemName, message: `File form field “${stringValue(entry.key)}” was imported as text without a file attachment.` });
-      }
-      return [createKeyValue({ key: stringValue(entry.key), value: entry.type === 'file' ? '' : stringValue(entry.value), enabled: entry.disabled !== true })];
-    }) : [];
+    const entries = Array.isArray(body.formdata)
+      ? body.formdata.flatMap((candidate) => {
+          const entry = record(candidate);
+          if (!entry) return [];
+          if (entry.type === 'file') {
+            warnings.push({
+              item: itemName,
+              message: `File form field “${stringValue(entry.key)}” was imported as text without a file attachment.`,
+            });
+          }
+          return [
+            createKeyValue({
+              key: stringValue(entry.key),
+              value: entry.type === 'file' ? '' : stringValue(entry.value),
+              enabled: entry.disabled !== true,
+            }),
+          ];
+        })
+      : [];
     return { kind: 'formData', entries };
   }
-  warnings.push({ item: itemName, message: `Unsupported body mode “${stringValue(body.mode, 'unknown')}” was imported as No Body.` });
+  warnings.push({
+    item: itemName,
+    message: `Unsupported body mode “${stringValue(body.mode, 'unknown')}” was imported as No Body.`,
+  });
   return { kind: 'none' };
 }
 
-function importRequest(value: unknown, name: string, inheritedFolderAuth: AuthConfig | undefined, warnings: ImportWarning[]): RequestNode {
+function importRequest(
+  value: unknown,
+  name: string,
+  inheritedFolderAuth: AuthConfig | undefined,
+  warnings: ImportWarning[],
+): RequestNode {
   const request = record(value) ?? {};
   const url = importUrl(request.url);
   const method = stringValue(request.method, 'GET').toUpperCase() as HttpMethod;
-  if (!HTTP_METHODS.includes(method)) warnings.push({ item: name, message: `Unsupported method “${method}” was imported as GET.` });
-  if (Array.isArray(request.event) && request.event.length > 0) warnings.push({ item: name, message: 'Postman event scripts were ignored.' });
+  if (!HTTP_METHODS.includes(method))
+    warnings.push({ item: name, message: `Unsupported method “${method}” was imported as GET.` });
+  if (Array.isArray(request.event) && request.event.length > 0)
+    warnings.push({ item: name, message: 'Postman event scripts were ignored.' });
   return {
-    id: newId(), kind: 'request', name,
+    id: newId(),
+    kind: 'request',
+    name,
     method: HTTP_METHODS.includes(method) ? method : 'GET',
     url: url.raw,
     query: url.query,
@@ -97,15 +160,26 @@ function importRequest(value: unknown, name: string, inheritedFolderAuth: AuthCo
   };
 }
 
-function importItems(value: unknown[], inheritedAuth: AuthConfig | undefined, warnings: ImportWarning[]): CollectionNode[] {
+function importItems(
+  value: unknown[],
+  inheritedAuth: AuthConfig | undefined,
+  warnings: ImportWarning[],
+): CollectionNode[] {
   return value.flatMap<CollectionNode>((candidate) => {
     const item = record(candidate);
     if (!item) return [];
     const name = stringValue(item.name, 'Unnamed');
-    if (Array.isArray(item.event) && item.event.length > 0) warnings.push({ item: name, message: 'Postman event scripts were ignored.' });
+    if (Array.isArray(item.event) && item.event.length > 0)
+      warnings.push({ item: name, message: 'Postman event scripts were ignored.' });
     if (Array.isArray(item.item)) {
-      const declaredAuth = item.auth === undefined ? undefined : importAuth(item.auth, name, warnings, false);
-      const folder: FolderNode = { id: newId(), kind: 'folder', name, items: importItems(item.item, declaredAuth ?? inheritedAuth, warnings) };
+      const declaredAuth =
+        item.auth === undefined ? undefined : importAuth(item.auth, name, warnings, false);
+      const folder: FolderNode = {
+        id: newId(),
+        kind: 'folder',
+        name,
+        items: importItems(item.item, declaredAuth ?? inheritedAuth, warnings),
+      };
       if (declaredAuth) folder.auth = declaredAuth;
       return [folder];
     }
@@ -113,18 +187,33 @@ function importItems(value: unknown[], inheritedAuth: AuthConfig | undefined, wa
   });
 }
 
-export function importPostmanCollection(source: unknown): { collection: Collection; warnings: string[] } {
+export function importPostmanCollection(source: unknown): {
+  collection: Collection;
+  warnings: string[];
+} {
   const root = record(source);
   const info = record(root?.info);
   const schema = stringValue(info?.schema);
-  if (!root || !info || typeof info.name !== 'string' || !Array.isArray(root.item) || !/\/v2\.[01]\.0\//.test(schema)) {
+  if (
+    !root ||
+    !info ||
+    typeof info.name !== 'string' ||
+    !Array.isArray(root.item) ||
+    !/\/v2\.[01]\.0\//.test(schema)
+  ) {
     throw new Error('Expected a Postman Collection v2.0 or v2.1 JSON document.');
   }
   const warnings: ImportWarning[] = [];
-  if (Array.isArray(root.event) && root.event.length > 0) warnings.push({ item: info.name, message: 'Collection event scripts were ignored.' });
-  if (Array.isArray(root.variable) && root.variable.length > 0) warnings.push({ item: info.name, message: 'Collection variables were not imported; use an environment instead.' });
+  if (Array.isArray(root.event) && root.event.length > 0)
+    warnings.push({ item: info.name, message: 'Collection event scripts were ignored.' });
+  if (Array.isArray(root.variable) && root.variable.length > 0)
+    warnings.push({
+      item: info.name,
+      message: 'Collection variables were not imported; use an environment instead.',
+    });
   const collection: Collection = {
-    id: newId(), name: info.name,
+    id: newId(),
+    name: info.name,
     items: importItems(root.item, undefined, warnings),
   };
   const collectionAuth = importAuth(root.auth, info.name, warnings, false);

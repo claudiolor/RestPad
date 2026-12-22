@@ -29,9 +29,7 @@ export function EnvironmentManager({
   onClose,
   onError,
 }: EnvironmentManagerProps) {
-  const [selectedId, setSelectedId] = useState(
-    activeEnvironmentId ?? environments[0]?.id ?? null,
-  );
+  const [selectedId, setSelectedId] = useState(activeEnvironmentId ?? environments[0]?.id ?? null);
   const [draft, setDraft] = useState<Environment | null>(() => {
     const selected = environments.find((environment) => environment.id === selectedId);
     return selected ? structuredClone(selected) : null;
@@ -46,9 +44,12 @@ export function EnvironmentManager({
     setSaved(false);
   };
 
-  useEffect(() => () => {
-    if (savedTimer.current) clearTimeout(savedTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (savedTimer.current) clearTimeout(savedTimer.current);
+    },
+    [],
+  );
 
   const selectDraft = (environment: Environment | null) => {
     clearSavedFeedback();
@@ -64,10 +65,11 @@ export function EnvironmentManager({
   const guard = (operation: () => Promise<void>) => {
     return operation().catch((error) => onError((error as Error).message));
   };
-  const createEnvironment = () => guard(async () => {
-    const created = await onCreate(`Environment ${environments.length + 1}`);
-    selectEnvironment(created);
-  });
+  const createEnvironment = () =>
+    guard(async () => {
+      const created = await onCreate(`Environment ${environments.length + 1}`);
+      selectEnvironment(created);
+    });
 
   const saveEnvironment = async () => {
     if (!draft) return;
@@ -89,12 +91,16 @@ export function EnvironmentManager({
   };
 
   const updateVariable = (variable: EnvironmentVariable) => {
-    setDraft((current) => current ? {
-      ...current,
-      variables: current.variables.map((candidate) => (
-        candidate.id === variable.id ? variable : candidate
-      )),
-    } : current);
+    setDraft((current) =>
+      current
+        ? {
+            ...current,
+            variables: current.variables.map((candidate) =>
+              candidate.id === variable.id ? variable : candidate,
+            ),
+          }
+        : current,
+    );
   };
   const addVariable = () => {
     if (!draft) return;
@@ -189,11 +195,7 @@ export function EnvironmentManager({
                     onChange={(event) => setDraft({ ...draft, name: event.target.value })}
                   />
                 </label>
-                <OptionsMenu
-                  name={draft.name}
-                  className="environment-options"
-                  actions={actions}
-                />
+                <OptionsMenu name={draft.name} className="environment-options" actions={actions} />
               </div>
 
               <div className="editor-section-heading">

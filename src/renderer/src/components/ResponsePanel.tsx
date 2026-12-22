@@ -47,16 +47,10 @@ export function ResponsePanel({ response, sending }: ResponsePanelProps) {
       {response?.ok && (
         <>
           <div className="tabs small-tabs">
-            <button
-              className={tab === 'body' ? 'active' : ''}
-              onClick={() => setTab('body')}
-            >
+            <button className={tab === 'body' ? 'active' : ''} onClick={() => setTab('body')}>
               Body
             </button>
-            <button
-              className={tab === 'headers' ? 'active' : ''}
-              onClick={() => setTab('headers')}
-            >
+            <button className={tab === 'headers' ? 'active' : ''} onClick={() => setTab('headers')}>
               Headers <span className="count-badge">{response.headers.length}</span>
             </button>
             <span className="final-url" title={response.finalUrl}>

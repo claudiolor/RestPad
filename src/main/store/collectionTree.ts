@@ -1,6 +1,17 @@
-import type { AuthConfig, Collection, CollectionNode, FolderNode, RequestDefinition, RequestNode } from '../../shared/models';
+import type {
+  AuthConfig,
+  Collection,
+  CollectionNode,
+  FolderNode,
+  RequestDefinition,
+  RequestNode,
+} from '../../shared/models';
 
-export function walkNodes(items: CollectionNode[], visit: (node: CollectionNode, parents: FolderNode[]) => void, parents: FolderNode[] = []): void {
+export function walkNodes(
+  items: CollectionNode[],
+  visit: (node: CollectionNode, parents: FolderNode[]) => void,
+  parents: FolderNode[] = [],
+): void {
   for (const node of items) {
     visit(node, parents);
     if (node.kind === 'folder') walkNodes(node.items, visit, [...parents, node]);
@@ -17,11 +28,17 @@ export function findRequest(collection: Collection, requestId: string): RequestN
 
 export function collectRequestIds(items: CollectionNode[]): string[] {
   const ids: string[] = [];
-  walkNodes(items, (node) => { if (node.kind === 'request') ids.push(node.id); });
+  walkNodes(items, (node) => {
+    if (node.kind === 'request') ids.push(node.id);
+  });
   return ids;
 }
 
-export function appendNode(items: CollectionNode[], parentFolderId: string | null, node: CollectionNode): boolean {
+export function appendNode(
+  items: CollectionNode[],
+  parentFolderId: string | null,
+  node: CollectionNode,
+): boolean {
   if (parentFolderId === null) {
     items.push(node);
     return true;
@@ -60,9 +77,14 @@ export function removeNode(items: CollectionNode[], nodeId: string): CollectionN
   return undefined;
 }
 
-export function setParentAuth(collection: Collection, folderId: string | null, auth: AuthConfig): void {
+export function setParentAuth(
+  collection: Collection,
+  folderId: string | null,
+  auth: AuthConfig,
+): void {
   if (folderId === null) {
-    if (auth.type === 'inherit') throw new Error('Collection authentication cannot inherit from a parent.');
+    if (auth.type === 'inherit')
+      throw new Error('Collection authentication cannot inherit from a parent.');
     collection.auth = structuredClone(auth);
     return;
   }
@@ -87,10 +109,15 @@ export function replaceRequest(collection: Collection, request: RequestDefinitio
   return replaced;
 }
 
-export function effectiveAuth(collection: Collection, request: RequestDefinition): Exclude<AuthConfig, { type: 'inherit' }> {
+export function effectiveAuth(
+  collection: Collection,
+  request: RequestDefinition,
+): Exclude<AuthConfig, { type: 'inherit' }> {
   if (request.auth.type !== 'inherit') return request.auth;
   let parents: FolderNode[] = [];
-  walkNodes(collection.items, (node, ancestors) => { if (node.id === request.id) parents = ancestors; });
+  walkNodes(collection.items, (node, ancestors) => {
+    if (node.id === request.id) parents = ancestors;
+  });
   for (const folder of [...parents].reverse()) {
     if (folder.auth && folder.auth.type !== 'inherit') return folder.auth;
   }

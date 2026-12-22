@@ -19,7 +19,12 @@ function requireArray<T>(value: unknown, label: string): T[] {
 
 function validateCollections(value: unknown): Collection[] {
   return requireArray<Collection>(value, 'Collections').map((collection) => {
-    if (!isRecord(collection) || typeof collection.id !== 'string' || typeof collection.name !== 'string' || !Array.isArray(collection.items)) {
+    if (
+      !isRecord(collection) ||
+      typeof collection.id !== 'string' ||
+      typeof collection.name !== 'string' ||
+      !Array.isArray(collection.items)
+    ) {
       throw new Error('Invalid collection.');
     }
     return collection;
@@ -28,24 +33,36 @@ function validateCollections(value: unknown): Collection[] {
 
 function validateEnvironments(value: unknown): Environment[] {
   return requireArray<Environment>(value, 'Environments').map((environment) => {
-    if (!isRecord(environment) || typeof environment.id !== 'string' || typeof environment.name !== 'string' || !Array.isArray(environment.variables)) {
+    if (
+      !isRecord(environment) ||
+      typeof environment.id !== 'string' ||
+      typeof environment.name !== 'string' ||
+      !Array.isArray(environment.variables)
+    ) {
       throw new Error('Invalid environment.');
     }
     for (const variable of environment.variables as unknown[]) {
-      if (!isRecord(variable) || typeof variable.key !== 'string' || (variable.kind !== 'text' && variable.kind !== 'secret')) {
+      if (
+        !isRecord(variable) ||
+        typeof variable.key !== 'string' ||
+        (variable.kind !== 'text' && variable.kind !== 'secret')
+      ) {
         throw new Error('Invalid environment variable.');
       }
-      if (variable.kind === 'secret' && 'value' in variable) throw new Error('Secret variables cannot contain plaintext values.');
+      if (variable.kind === 'secret' && 'value' in variable)
+        throw new Error('Secret variables cannot contain plaintext values.');
     }
     return environment;
   });
 }
 
 function validateSettings(value: unknown): AppSettings {
-  if (!isRecord(value) || !Number.isInteger(value.automaticBodyVersionLimit)) throw new Error('Invalid settings.');
+  if (!isRecord(value) || !Number.isInteger(value.automaticBodyVersionLimit))
+    throw new Error('Invalid settings.');
   const limit = value.automaticBodyVersionLimit as number;
   if (limit < 0 || limit > 100) throw new Error('Invalid body version limit.');
-  if (value.activeEnvironmentId !== null && typeof value.activeEnvironmentId !== 'string') throw new Error('Invalid active environment.');
+  if (value.activeEnvironmentId !== null && typeof value.activeEnvironmentId !== 'string')
+    throw new Error('Invalid active environment.');
   if (typeof value.onePasswordAccount !== 'string') throw new Error('Invalid 1Password account.');
   return {
     activeEnvironmentId: value.activeEnvironmentId as string | null,
@@ -56,10 +73,17 @@ function validateSettings(value: unknown): AppSettings {
 
 function validateVersions(value: unknown): BodyVersion[] {
   return requireArray<BodyVersion>(value, 'Body versions').map((version) => {
-    if (!isRecord(version) || typeof version.id !== 'string' || typeof version.requestId !== 'string' || typeof version.createdAt !== 'string' || !isRecord(version.body)) {
+    if (
+      !isRecord(version) ||
+      typeof version.id !== 'string' ||
+      typeof version.requestId !== 'string' ||
+      typeof version.createdAt !== 'string' ||
+      !isRecord(version.body)
+    ) {
       throw new Error('Invalid body version.');
     }
-    if (version.name !== null && typeof version.name !== 'string') throw new Error('Invalid version name.');
+    if (version.name !== null && typeof version.name !== 'string')
+      throw new Error('Invalid version name.');
     return version;
   });
 }
@@ -71,14 +95,30 @@ export class WorkspaceStore {
   private readonly locks = new Map<string, Promise<void>>();
 
   constructor(readonly dataDirectory: string) {
-    this.collections = new JsonDocument(path.join(dataDirectory, 'collections.json'), () => [], validateCollections);
-    this.environments = new JsonDocument(path.join(dataDirectory, 'environments.json'), () => [], validateEnvironments);
-    this.settings = new JsonDocument(path.join(dataDirectory, 'settings.json'), defaultSettings, validateSettings);
+    this.collections = new JsonDocument(
+      path.join(dataDirectory, 'collections.json'),
+      () => [],
+      validateCollections,
+    );
+    this.environments = new JsonDocument(
+      path.join(dataDirectory, 'environments.json'),
+      () => [],
+      validateEnvironments,
+    );
+    this.settings = new JsonDocument(
+      path.join(dataDirectory, 'settings.json'),
+      defaultSettings,
+      validateSettings,
+    );
   }
 
   history(requestId: string): JsonDocument<BodyVersion[]> {
     if (!/^[\w-]+$/.test(requestId)) throw new Error('Invalid request ID.');
-    return new JsonDocument(path.join(this.dataDirectory, 'history', `${requestId}.json`), () => [], validateVersions);
+    return new JsonDocument(
+      path.join(this.dataDirectory, 'history', `${requestId}.json`),
+      () => [],
+      validateVersions,
+    );
   }
 
   async load(): Promise<WorkspaceSnapshot> {
@@ -93,7 +133,10 @@ export class WorkspaceStore {
   async locked<T>(key: string, operation: () => Promise<T>): Promise<T> {
     const previous = this.locks.get(key) ?? Promise.resolve();
     const run = previous.catch(() => undefined).then(operation);
-    const tail = run.then(() => undefined, () => undefined);
+    const tail = run.then(
+      () => undefined,
+      () => undefined,
+    );
     this.locks.set(key, tail);
     try {
       return await run;

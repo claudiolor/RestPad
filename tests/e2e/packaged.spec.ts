@@ -22,7 +22,10 @@ test('packaged app launches and loads the external SDK without authorizing', asy
     const status = await page.evaluate(async () => {
       const restClient = (window as unknown as { restClient: RestClientApi }).restClient;
       const workspace = await restClient.getWorkspace();
-      await restClient.updateSettings({ ...workspace.settings, onePasswordAccount: 'Synthetic account, no authorization' });
+      await restClient.updateSettings({
+        ...workspace.settings,
+        onePasswordAccount: 'Synthetic account, no authorization',
+      });
       return restClient.getProviderStatus('onepassword');
     });
     expect(status).toMatchObject({ available: true, configured: true });

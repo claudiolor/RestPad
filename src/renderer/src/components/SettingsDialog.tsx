@@ -10,17 +10,13 @@ interface SettingsDialogProps {
   onError(message: string): void;
 }
 
-export function SettingsDialog({
-  settings,
-  onSave,
-  onClose,
-  onError,
-}: SettingsDialogProps) {
+export function SettingsDialog({ settings, onSave, onClose, onError }: SettingsDialogProps) {
   const [draft, setDraft] = useState(structuredClone(settings));
   const [provider, setProvider] = useState<ProviderAvailability | null>(null);
-  const validAutomaticLimit = Number.isInteger(draft.automaticBodyVersionLimit)
-    && draft.automaticBodyVersionLimit >= 0
-    && draft.automaticBodyVersionLimit <= 100;
+  const validAutomaticLimit =
+    Number.isInteger(draft.automaticBodyVersionLimit) &&
+    draft.automaticBodyVersionLimit >= 0 &&
+    draft.automaticBodyVersionLimit <= 100;
 
   const save = () => {
     void onSave(draft)
@@ -28,7 +24,8 @@ export function SettingsDialog({
       .catch((error) => onError((error as Error).message));
   };
   const checkProvider = () => {
-    void getClient().getProviderStatus('onepassword')
+    void getClient()
+      .getProviderStatus('onepassword')
       .then(setProvider)
       .catch((error) => onError((error as Error).message));
   };
@@ -52,10 +49,12 @@ export function SettingsDialog({
               max={100}
               aria-label="Automatic version limit"
               value={draft.automaticBodyVersionLimit}
-              onChange={(event) => setDraft({
-                ...draft,
-                automaticBodyVersionLimit: Number(event.target.value),
-              })}
+              onChange={(event) =>
+                setDraft({
+                  ...draft,
+                  automaticBodyVersionLimit: Number(event.target.value),
+                })
+              }
             />
           </label>
           <p className="field-help">
@@ -79,8 +78,8 @@ export function SettingsDialog({
             />
           </label>
           <p className="field-help">
-            Enable Integrate with 1Password SDKs in 1Password → Settings → Developer.
-            Authorization is requested by your desktop app when needed.
+            Enable Integrate with 1Password SDKs in 1Password → Settings → Developer. Authorization
+            is requested by your desktop app when needed.
           </p>
           <button type="button" className="secondary-button" onClick={checkProvider}>
             Check provider configuration

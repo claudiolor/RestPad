@@ -20,16 +20,23 @@ describe('atomic JSON documents', () => {
   });
 
   it('uses defaults only for missing documents', async () => {
-    const document = new JsonDocument(path.join(directory, 'items.json'), () => ['default'], (value) => value as string[]);
+    const document = new JsonDocument(
+      path.join(directory, 'items.json'),
+      () => ['default'],
+      (value) => value as string[],
+    );
     expect(await document.read()).toEqual(['default']);
   });
 
   it('preserves a malformed document and reports it', async () => {
     const filePath = path.join(directory, 'broken.json');
     await writeFile(filePath, '{broken');
-    const document = new JsonDocument(filePath, () => [], (value) => value);
+    const document = new JsonDocument(
+      filePath,
+      () => [],
+      (value) => value,
+    );
     await expect(document.read()).rejects.toBeInstanceOf(CorruptStoreError);
     expect(await readFile(filePath, 'utf8')).toBe('{broken');
   });
-
 });

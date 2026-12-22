@@ -4,7 +4,10 @@ import type { ResolvedRequest } from './resolveRequest';
 
 export type HttpClientResult = HttpSuccess | HttpFailure;
 
-export async function executeHttpRequest(request: ResolvedRequest, signal: AbortSignal): Promise<HttpClientResult> {
+export async function executeHttpRequest(
+  request: ResolvedRequest,
+  signal: AbortSignal,
+): Promise<HttpClientResult> {
   const startedAt = performance.now();
   try {
     const response = await fetch(request.url, {
@@ -20,7 +23,12 @@ export async function executeHttpRequest(request: ResolvedRequest, signal: Abort
     const body = bytes.toString('utf8');
     const headers = [...response.headers.entries()].map(([key, value]) => ({ key, value }));
     for (const cookie of response.headers.getSetCookie()) {
-      if (!headers.some((header) => header.key.toLowerCase() === 'set-cookie' && header.value === cookie)) headers.push({ key: 'set-cookie', value: cookie });
+      if (
+        !headers.some(
+          (header) => header.key.toLowerCase() === 'set-cookie' && header.value === cookie,
+        )
+      )
+        headers.push({ key: 'set-cookie', value: cookie });
     }
     return {
       ok: true,
@@ -28,7 +36,9 @@ export async function executeHttpRequest(request: ResolvedRequest, signal: Abort
       statusText: response.statusText,
       headers,
       body,
-      isJson: /(?:application|text)\/(?:[\w.-]+\+)?json\b/i.test(contentType) || /^[\s]*(?:\{|\[)/.test(body),
+      isJson:
+        /(?:application|text)\/(?:[\w.-]+\+)?json\b/i.test(contentType) ||
+        /^[\s]*(?:\{|\[)/.test(body),
       durationMs: Math.round(performance.now() - startedAt),
       byteCount: bytes.byteLength,
       finalUrl: response.url,
@@ -37,6 +47,10 @@ export async function executeHttpRequest(request: ResolvedRequest, signal: Abort
     if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) {
       return { ok: false, code: 'CANCELLED', error: 'Request cancelled.' };
     }
-    return { ok: false, code: 'NETWORK_ERROR', error: 'Network request failed. Check the destination and your connection.' };
+    return {
+      ok: false,
+      code: 'NETWORK_ERROR',
+      error: 'Network request failed. Check the destination and your connection.',
+    };
   }
 }

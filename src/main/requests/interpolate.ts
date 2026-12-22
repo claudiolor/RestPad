@@ -23,16 +23,22 @@ export async function interpolate(template: string, resolve: VariableResolver): 
   return template.replace(pattern, (_placeholder, name: string) => values.get(name.trim()) ?? '');
 }
 
-export function environmentResolver(environment: Environment | null, registry: SecretProviderRegistry): VariableResolver {
+export function environmentResolver(
+  environment: Environment | null,
+  registry: SecretProviderRegistry,
+): VariableResolver {
   const cache = new Map<string, Promise<string>>();
   return (name) => {
     const existing = cache.get(name);
     if (existing) return existing;
     const resolution = (async () => {
-      const variable = environment?.variables.find((candidate) => candidate.key === name && candidate.enabled);
+      const variable = environment?.variables.find(
+        (candidate) => candidate.key === name && candidate.enabled,
+      );
       if (!variable) throw new MissingVariableError(name);
       if (variable.kind === 'text') return variable.value;
-      if (!variable.reference) throw new SecretResolutionError(`Secret variable “${name}” needs an op:// reference.`);
+      if (!variable.reference)
+        throw new SecretResolutionError(`Secret variable “${name}” needs an op:// reference.`);
       return registry.get(variable.providerId).resolve(variable.reference);
     })();
     cache.set(name, resolution);

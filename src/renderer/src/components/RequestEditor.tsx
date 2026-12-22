@@ -100,8 +100,8 @@ export function RequestEditor({
         const overlayOpen = document.querySelector(
           '[role="dialog"], .tree-options-popover, .cm-tooltip, .cm-panels:not(:empty)',
         );
-        const nativeSelectOpen = event.target instanceof HTMLElement
-          && event.target.closest('select');
+        const nativeSelectOpen =
+          event.target instanceof HTMLElement && event.target.closest('select');
         if (dirty && !saving && !overlayOpen && !nativeSelectOpen) {
           event.preventDefault();
           confirmDiscard();
@@ -178,7 +178,9 @@ export function RequestEditor({
             value={request.method}
             onChange={(event) => patch({ method: event.target.value as HttpMethod })}
           >
-            {METHODS.map((method) => <option key={method}>{method}</option>)}
+            {METHODS.map((method) => (
+              <option key={method}>{method}</option>
+            ))}
           </select>
           <UrlInput
             value={request.url}

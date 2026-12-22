@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import type { RequestNode } from '../../shared/models';
 import { importPostmanCollection } from './postmanCollection';
 
-const fixture = JSON.parse(await readFile(new URL('../../../tests/fixtures/postman/collection-v2.1.json', import.meta.url), 'utf8')) as unknown;
+const fixture = JSON.parse(
+  await readFile(
+    new URL('../../../tests/fixtures/postman/collection-v2.1.json', import.meta.url),
+    'utf8',
+  ),
+) as unknown;
 
 describe('Postman collection import', () => {
   it('maps v2.1 folders, URL fields, auth and bodies without executing scripts', () => {
@@ -31,10 +36,16 @@ describe('Postman collection import', () => {
   });
 
   it('supports v2.0 and string URLs while assigning fresh stable IDs', () => {
-    const source = { info: { name: 'V2', schema: 'https://schema.getpostman.com/json/collection/v2.0.0/collection.json' }, item: [
-      { id: 'duplicate', name: 'One', request: { url: 'https://example.test' } },
-      { id: 'duplicate', name: 'Two', request: { url: 'https://example.test' } },
-    ] };
+    const source = {
+      info: {
+        name: 'V2',
+        schema: 'https://schema.getpostman.com/json/collection/v2.0.0/collection.json',
+      },
+      item: [
+        { id: 'duplicate', name: 'One', request: { url: 'https://example.test' } },
+        { id: 'duplicate', name: 'Two', request: { url: 'https://example.test' } },
+      ],
+    };
     const { collection } = importPostmanCollection(source);
     const ids = collection.items.map((item) => item.id);
     expect(ids[0]).not.toBe(ids[1]);
@@ -42,6 +53,8 @@ describe('Postman collection import', () => {
   });
 
   it('rejects unrelated JSON without producing a partial import', () => {
-    expect(() => importPostmanCollection({ name: 'not a collection' })).toThrow('Postman Collection');
+    expect(() => importPostmanCollection({ name: 'not a collection' })).toThrow(
+      'Postman Collection',
+    );
   });
 });

@@ -10,7 +10,7 @@ interface KeyValueEditorProps {
 
 export function KeyValueEditor({ label, entries, onChange }: KeyValueEditorProps) {
   const update = (id: string, patch: Partial<KeyValueEntry>) => {
-    onChange(entries.map((entry) => entry.id === id ? { ...entry, ...patch } : entry));
+    onChange(entries.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
   };
   const remove = (id: string) => {
     onChange(entries.filter((entry) => entry.id !== id));
@@ -27,9 +27,7 @@ export function KeyValueEditor({ label, entries, onChange }: KeyValueEditorProps
           <Icon name="add" /> Add
         </button>
       </div>
-      {entries.length === 0 && (
-        <p className="muted empty-hint">No {label.toLowerCase()} yet.</p>
-      )}
+      {entries.length === 0 && <p className="muted empty-hint">No {label.toLowerCase()} yet.</p>}
       {entries.map((entry, index) => (
         <div className="key-value-row" key={entry.id}>
           <input

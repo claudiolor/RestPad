@@ -3,9 +3,14 @@ import { InvalidJsonBodyError, strictJsonForRequest, withoutJsonComments } from 
 
 describe('JSON request bodies', () => {
   it('removes local comments without touching comment markers inside strings', () => {
-    const input = '{\n  "url": "https://example.test/api//v1", /* deployment note */\n  "text": "// not a comment",\n  "enabled": true // {{disabledVariable}}\n}';
+    const input =
+      '{\n  "url": "https://example.test/api//v1", /* deployment note */\n  "text": "// not a comment",\n  "enabled": true // {{disabledVariable}}\n}';
     const result = strictJsonForRequest(input);
-    expect(JSON.parse(result)).toEqual({ url: 'https://example.test/api//v1', text: '// not a comment', enabled: true });
+    expect(JSON.parse(result)).toEqual({
+      url: 'https://example.test/api//v1',
+      text: '// not a comment',
+      enabled: true,
+    });
     expect(result).not.toContain('deployment note');
     expect(result).not.toContain('disabledVariable');
   });
@@ -23,6 +28,8 @@ describe('JSON request bodies', () => {
   it('rejects malformed JSON and trailing commas before network I/O', () => {
     expect(() => strictJsonForRequest('{"broken": }')).toThrow(InvalidJsonBodyError);
     expect(() => strictJsonForRequest('{"valid": true,}')).toThrow('remove trailing commas');
-    expect(() => strictJsonForRequest('// comment\n{"alsoInvalid": true,}')).toThrow(InvalidJsonBodyError);
+    expect(() => strictJsonForRequest('// comment\n{"alsoInvalid": true,}')).toThrow(
+      InvalidJsonBodyError,
+    );
   });
 });

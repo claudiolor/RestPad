@@ -13,8 +13,12 @@ export function formatJsonDocument(document: string): string {
   if (!document.trim()) return document;
   const errors: ParseError[] = [];
   parse(document, errors, { allowTrailingComma: true });
-  if (errors.length) throw new Error(`Cannot format invalid JSON/JSONC (${printParseErrorCode(errors[0]!.error)}).`);
-  return applyEdits(document, format(document, undefined, { insertSpaces: true, tabSize: 2, eol: '\n' }));
+  if (errors.length)
+    throw new Error(`Cannot format invalid JSON/JSONC (${printParseErrorCode(errors[0]!.error)}).`);
+  return applyEdits(
+    document,
+    format(document, undefined, { insertSpaces: true, tabSize: 2, eol: '\n' }),
+  );
 }
 
 const highlightStyle = HighlightStyle.define([
@@ -26,12 +30,20 @@ const highlightStyle = HighlightStyle.define([
   { tag: tags.punctuation, color: '#97a0ae' },
 ]);
 
-export function JsonBodyEditor({ value, onChange }: { value: string; onChange(value: string): void }) {
+export function JsonBodyEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange(value: string): void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const [message, setMessage] = useState('');
-  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -43,13 +55,22 @@ export function JsonBodyEditor({ value, onChange }: { value: string; onChange(va
         EditorState.tabSize.of(2),
         json(),
         jsonLanguage.data.of({ commentTokens: { line: '//' } }),
-        Prec.high(keymap.of([
-          { key: 'Mod-/', run: toggleLineComment },
-          { key: 'Shift-Mod-f', run: (current) => {
-            try { formatDocument(current); } catch (error) { setMessage((error as Error).message); }
-            return true;
-          } },
-        ])),
+        Prec.high(
+          keymap.of([
+            { key: 'Mod-/', run: toggleLineComment },
+            {
+              key: 'Shift-Mod-f',
+              run: (current) => {
+                try {
+                  formatDocument(current);
+                } catch (error) {
+                  setMessage((error as Error).message);
+                }
+                return true;
+              },
+            },
+          ]),
+        ),
         syntaxHighlighting(highlightStyle),
         jsonCommentDecorations,
         EditorView.lineWrapping,
@@ -64,7 +85,10 @@ export function JsonBodyEditor({ value, onChange }: { value: string; onChange(va
       ],
     });
     view.current = editor;
-    return () => { editor.destroy(); view.current = null; };
+    return () => {
+      editor.destroy();
+      view.current = null;
+    };
     // The editor owns its document. External updates are synchronized below.
   }, []);
 
@@ -74,7 +98,10 @@ export function JsonBodyEditor({ value, onChange }: { value: string; onChange(va
     const current = editor.state.doc.toString();
     if (current === value) return;
     const head = Math.min(editor.state.selection.main.head, value.length);
-    editor.dispatch({ changes: { from: 0, to: current.length, insert: value }, selection: { anchor: head } });
+    editor.dispatch({
+      changes: { from: 0, to: current.length, insert: value },
+      selection: { anchor: head },
+    });
   }, [value]);
 
   const run = (action: 'comment' | 'format') => {
@@ -82,18 +109,44 @@ export function JsonBodyEditor({ value, onChange }: { value: string; onChange(va
     if (!editor) return;
     if (action === 'comment') toggleLineComment(editor);
     else {
-      try { formatDocument(editor); } catch (error) { setMessage((error as Error).message); }
+      try {
+        formatDocument(editor);
+      } catch (error) {
+        setMessage((error as Error).message);
+      }
     }
   };
 
-  return <div className="json-editor-group">
-    <div className="json-editor-actions" aria-label="JSON editor actions">
-      <button type="button" aria-label="Toggle comment" title="Comment or uncomment selected lines" onMouseDown={(event) => event.preventDefault()} onClick={() => run('comment')}>Toggle comment <kbd>⌘/</kbd></button>
-      <button type="button" aria-label="Format JSON" title="Format JSON/JSONC while preserving comments" onMouseDown={(event) => event.preventDefault()} onClick={() => run('format')}>Format <kbd>⌘⇧F</kbd></button>
+  return (
+    <div className="json-editor-group">
+      <div className="json-editor-actions" aria-label="JSON editor actions">
+        <button
+          type="button"
+          aria-label="Toggle comment"
+          title="Comment or uncomment selected lines"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => run('comment')}
+        >
+          Toggle comment <kbd>⌘/</kbd>
+        </button>
+        <button
+          type="button"
+          aria-label="Format JSON"
+          title="Format JSON/JSONC while preserving comments"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => run('format')}
+        >
+          Format <kbd>⌘⇧F</kbd>
+        </button>
+      </div>
+      <div className="code-editor-shell" ref={host} />
+      {message && (
+        <p className="editor-format-error" role="alert">
+          {message}
+        </p>
+      )}
     </div>
-    <div className="code-editor-shell" ref={host} />
-    {message && <p className="editor-format-error" role="alert">{message}</p>}
-  </div>;
+  );
 }
 
 function formatDocument(editor: EditorView): void {

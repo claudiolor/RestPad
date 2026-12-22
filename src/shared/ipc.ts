@@ -18,8 +18,16 @@ import type {
 export interface RestClientApi {
   getWorkspace(): Promise<WorkspaceSnapshot>;
   createCollection(name: string): Promise<Collection>;
-  createFolder(collectionId: string, parentFolderId: string | null, name: string): Promise<FolderNode>;
-  createRequest(collectionId: string, parentFolderId: string | null, name: string): Promise<RequestDefinition>;
+  createFolder(
+    collectionId: string,
+    parentFolderId: string | null,
+    name: string,
+  ): Promise<FolderNode>;
+  createRequest(
+    collectionId: string,
+    parentFolderId: string | null,
+    name: string,
+  ): Promise<RequestDefinition>;
   renameCollection(collectionId: string, name: string): Promise<void>;
   updateParentAuth(collectionId: string, folderId: string | null, auth: AuthConfig): Promise<void>;
   renameNode(collectionId: string, nodeId: string, name: string): Promise<void>;

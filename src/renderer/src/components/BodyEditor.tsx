@@ -26,9 +26,7 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
       case 'formData':
         onChange({
           kind,
-          entries: body.kind === 'urlencoded' || body.kind === 'formData'
-            ? body.entries
-            : [],
+          entries: body.kind === 'urlencoded' || body.kind === 'formData' ? body.entries : [],
         });
         break;
     }
@@ -61,10 +59,12 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
             <select
               aria-label="Body format"
               value={body.language}
-              onChange={(event) => onChange({
-                ...body,
-                language: event.target.value as 'text' | 'json',
-              })}
+              onChange={(event) =>
+                onChange({
+                  ...body,
+                  language: event.target.value as 'text' | 'json',
+                })
+              }
             >
               <option value="json">JSON</option>
               <option value="text">Text</option>
@@ -73,9 +73,7 @@ export function BodyEditor({ body, onChange }: BodyEditorProps) {
         )}
       </div>
 
-      {body.kind === 'none' && (
-        <div className="empty-state compact">This request has no body.</div>
-      )}
+      {body.kind === 'none' && <div className="empty-state compact">This request has no body.</div>}
       {body.kind === 'raw' && body.language === 'json' && (
         <JsonBodyEditor
           value={body.content}

@@ -20,7 +20,8 @@ export async function resolveRequest(
   const resolve = environmentResolver(environment, registry);
   const replace = (value: string) => interpolate(value, resolve);
   const url = new URL(await replace(request.url));
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Only HTTP and HTTPS request URLs are supported.');
+  if (url.protocol !== 'http:' && url.protocol !== 'https:')
+    throw new Error('Only HTTP and HTTPS request URLs are supported.');
   if (request.query.length > 0) url.search = '';
   const headers: Record<string, string> = {};
   for (const entry of request.headers) {
@@ -47,22 +48,38 @@ export async function resolveRequest(
 
   let body: ResolvedRequest['body'];
   if (request.body.kind === 'raw' && request.method !== 'GET' && request.method !== 'HEAD') {
-    const source = request.body.language === 'json' ? withoutJsonComments(request.body.content) : request.body.content;
+    const source =
+      request.body.language === 'json'
+        ? withoutJsonComments(request.body.content)
+        : request.body.content;
     const interpolated = await replace(source);
     body = request.body.language === 'json' ? strictJsonForRequest(interpolated) : interpolated;
-    if (request.body.language === 'json' && !Object.keys(headers).some((key) => key.toLowerCase() === 'content-type')) {
+    if (
+      request.body.language === 'json' &&
+      !Object.keys(headers).some((key) => key.toLowerCase() === 'content-type')
+    ) {
       headers['Content-Type'] = 'application/json';
     }
-  } else if (request.body.kind === 'urlencoded' && request.method !== 'GET' && request.method !== 'HEAD') {
+  } else if (
+    request.body.kind === 'urlencoded' &&
+    request.method !== 'GET' &&
+    request.method !== 'HEAD'
+  ) {
     body = new URLSearchParams();
     for (const entry of request.body.entries) {
-      if (entry.enabled && entry.key) body.append(await replace(entry.key), await replace(entry.value));
+      if (entry.enabled && entry.key)
+        body.append(await replace(entry.key), await replace(entry.value));
     }
     headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
-  } else if (request.body.kind === 'formData' && request.method !== 'GET' && request.method !== 'HEAD') {
+  } else if (
+    request.body.kind === 'formData' &&
+    request.method !== 'GET' &&
+    request.method !== 'HEAD'
+  ) {
     const form = new FormData();
     for (const entry of request.body.entries) {
-      if (entry.enabled && entry.key) form.append(await replace(entry.key), await replace(entry.value));
+      if (entry.enabled && entry.key)
+        form.append(await replace(entry.key), await replace(entry.value));
     }
     body = form;
   }

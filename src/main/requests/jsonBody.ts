@@ -2,7 +2,9 @@ import { stripComments } from 'jsonc-parser';
 
 export class InvalidJsonBodyError extends Error {
   constructor() {
-    super('The JSON body is invalid after removing comments. Fix its syntax or remove trailing commas before sending.');
+    super(
+      'The JSON body is invalid after removing comments. Fix its syntax or remove trailing commas before sending.',
+    );
     this.name = 'InvalidJsonBodyError';
   }
 }

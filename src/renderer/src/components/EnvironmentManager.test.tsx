@@ -4,14 +4,30 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Environment } from '../../../shared/models';
 import { EnvironmentManager } from './EnvironmentManager';
 
-const source: Environment = { id: 'development', name: 'Development', variables: [{ id: 'host', key: 'host', kind: 'text', value: 'localhost:3000', enabled: true }] };
-const duplicated: Environment = { id: 'development-copy', name: 'Development copy', variables: [{ id: 'new-host', key: 'host', kind: 'text', value: 'localhost:3000', enabled: true }] };
+const source: Environment = {
+  id: 'development',
+  name: 'Development',
+  variables: [{ id: 'host', key: 'host', kind: 'text', value: 'localhost:3000', enabled: true }],
+};
+const duplicated: Environment = {
+  id: 'development-copy',
+  name: 'Development copy',
+  variables: [
+    { id: 'new-host', key: 'host', kind: 'text', value: 'localhost:3000', enabled: true },
+  ],
+};
 
 function props() {
   return {
-    environments: [source], activeEnvironmentId: source.id,
-    onSave: vi.fn().mockResolvedValue(undefined), onCreate: vi.fn().mockResolvedValue(source), onClone: vi.fn().mockResolvedValue(duplicated),
-    onDelete: vi.fn().mockResolvedValue(undefined), onActivate: vi.fn().mockResolvedValue(undefined), onClose: vi.fn(), onError: vi.fn(),
+    environments: [source],
+    activeEnvironmentId: source.id,
+    onSave: vi.fn().mockResolvedValue(undefined),
+    onCreate: vi.fn().mockResolvedValue(source),
+    onClone: vi.fn().mockResolvedValue(duplicated),
+    onDelete: vi.fn().mockResolvedValue(undefined),
+    onActivate: vi.fn().mockResolvedValue(undefined),
+    onClose: vi.fn(),
+    onError: vi.fn(),
   } satisfies Parameters<typeof EnvironmentManager>[0];
 }
 
@@ -23,14 +39,21 @@ describe('EnvironmentManager save feedback', () => {
   it('shows Saving while pending and hides Saved after 1500 ms', async () => {
     const input = props();
     let finishSave!: () => void;
-    input.onSave.mockImplementation(() => new Promise<void>((resolve) => { finishSave = resolve; }));
+    input.onSave.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishSave = resolve;
+        }),
+    );
     render(<EnvironmentManager {...input} />);
     fireEvent.click(screen.getByRole('button', { name: 'Save environment' }));
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
     finishSave();
     expect(await screen.findByRole('status')).toHaveTextContent('Saved');
     expect(screen.getByRole('button', { name: 'Save environment' })).toBeEnabled();
-    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 2500 });
+    await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), {
+      timeout: 2500,
+    });
   });
 
   it('does not notify success after a failed save', async () => {

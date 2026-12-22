@@ -6,7 +6,9 @@ import { cloneEnvironment } from './client';
 
 const cloned: Environment = { id: 'copy', name: 'Local copy', variables: [] };
 
-afterEach(() => { delete (window as Partial<Window>).restClient; });
+afterEach(() => {
+  delete (window as Partial<Window>).restClient;
+});
 
 describe('cloneEnvironment bridge guard', () => {
   it('invokes an available environment clone API', async () => {

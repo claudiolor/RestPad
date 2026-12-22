@@ -77,17 +77,20 @@ export function UrlInput({
     if (!editing || !environment) return;
 
     const existing = editingVariable;
-    const variable: EnvironmentVariable = existing?.kind === 'secret'
-      ? { ...existing, reference: draft.trim() }
-      : {
-          id: existing?.id ?? newId(),
-          key: editing,
-          enabled: existing?.enabled ?? true,
-          kind: 'text',
-          value: draft,
-        };
+    const variable: EnvironmentVariable =
+      existing?.kind === 'secret'
+        ? { ...existing, reference: draft.trim() }
+        : {
+            id: existing?.id ?? newId(),
+            key: editing,
+            enabled: existing?.enabled ?? true,
+            kind: 'text',
+            value: draft,
+          };
     const variables = existing
-      ? environment.variables.map((candidate) => candidate.id === existing.id ? variable : candidate)
+      ? environment.variables.map((candidate) =>
+          candidate.id === existing.id ? variable : candidate,
+        )
       : [...environment.variables, variable];
 
     setSaving(true);
@@ -146,10 +149,12 @@ export function UrlInput({
           aria-label={`Edit variable ${editing}`}
         >
           {environment ? (
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void save();
+              }}
+            >
               <div className="url-variable-popover-heading">
                 <strong>{editing}</strong>
                 <button
@@ -172,19 +177,19 @@ export function UrlInput({
                   aria-label={`Value for {{${editing}}}`}
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder={editingVariable?.kind === 'secret'
-                    ? 'op://vault/item/field'
-                    : 'Variable value'}
+                  placeholder={
+                    editingVariable?.kind === 'secret' ? 'op://vault/item/field' : 'Variable value'
+                  }
                   autoFocus
                 />
               </label>
-              {error && <p className="editor-format-error" role="alert">{error}</p>}
+              {error && (
+                <p className="editor-format-error" role="alert">
+                  {error}
+                </p>
+              )}
               <div className="dialog-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setEditing(null)}
-                >
+                <button type="button" className="secondary-button" onClick={() => setEditing(null)}>
                   Cancel
                 </button>
                 <button className="primary-button" type="submit" disabled={saving}>
@@ -264,20 +269,18 @@ function UrlVariableToken({
       }}
     >
       <span>{text}</span>
-      {!editing && position && createPortal(
-        <span
-          className="url-variable-tooltip"
-          role="tooltip"
-          style={{ left: position.left, top: position.top }}
-        >
-          <VariablePreview
-            name={name}
-            variable={variable}
-            environmentName={environmentName}
-          />
-        </span>,
-        document.body,
-      )}
+      {!editing &&
+        position &&
+        createPortal(
+          <span
+            className="url-variable-tooltip"
+            role="tooltip"
+            style={{ left: position.left, top: position.top }}
+          >
+            <VariablePreview name={name} variable={variable} environmentName={environmentName} />
+          </span>,
+          document.body,
+        )}
     </button>
   );
 }
@@ -304,7 +307,7 @@ function VariablePreview({
       <small>
         {variable?.kind === 'secret'
           ? 'Secret value is resolved only when sending.'
-          : environmentName ?? 'No environment selected'}
+          : (environmentName ?? 'No environment selected')}
       </small>
     </span>
   );

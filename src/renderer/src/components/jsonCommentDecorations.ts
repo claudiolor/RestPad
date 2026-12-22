@@ -26,15 +26,16 @@ export function commentDecorationRanges(document: string): CommentRange[] {
 }
 
 function commentDecorations(document: string): DecorationSet {
-  return Decoration.set(commentDecorationRanges(document).map(({ from, to }) =>
-    Decoration.mark({ class: 'cm-json-comment' }).range(from, to),
-  ));
+  return Decoration.set(
+    commentDecorationRanges(document).map(({ from, to }) =>
+      Decoration.mark({ class: 'cm-json-comment' }).range(from, to),
+    ),
+  );
 }
 
 export const jsonCommentDecorations = StateField.define<DecorationSet>({
   create: (state) => commentDecorations(state.doc.toString()),
-  update: (decorations, transaction) => transaction.docChanged
-    ? commentDecorations(transaction.newDoc.toString())
-    : decorations,
+  update: (decorations, transaction) =>
+    transaction.docChanged ? commentDecorations(transaction.newDoc.toString()) : decorations,
   provide: (field) => EditorView.decorations.from(field),
 });

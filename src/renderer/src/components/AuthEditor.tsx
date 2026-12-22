@@ -105,10 +105,12 @@ export function AuthEditor({ auth, onChange, allowInherit = true }: AuthEditorPr
             <select
               aria-label="API key location"
               value={auth.in}
-              onChange={(event) => onChange({
-                ...auth,
-                in: event.target.value as 'header' | 'query',
-              })}
+              onChange={(event) =>
+                onChange({
+                  ...auth,
+                  in: event.target.value as 'header' | 'query',
+                })
+              }
             >
               <option value="header">Header</option>
               <option value="query">Query parameter</option>
@@ -119,8 +121,8 @@ export function AuthEditor({ auth, onChange, allowInherit = true }: AuthEditorPr
 
       {auth.type === 'inherit' && (
         <p className="muted">
-          Uses the nearest folder or collection authentication. Text values support{' '}
-          {'{{variable}}'} interpolation.
+          Uses the nearest folder or collection authentication. Text values support {'{{variable}}'}{' '}
+          interpolation.
         </p>
       )}
     </div>

@@ -7,11 +7,11 @@ files:
   - package.json
 asar: true
 asarUnpack:
-  - "**/*.node"
-  - "**/*.wasm"
-  - "**/*.dylib"
-  - "**/*.so"
-  - "**/*.dll"
+  - '**/*.node'
+  - '**/*.wasm'
+  - '**/*.dylib'
+  - '**/*.so'
+  - '**/*.dll'
 mac:
   identity: null
   target:

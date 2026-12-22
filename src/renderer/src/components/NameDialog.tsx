@@ -38,21 +38,13 @@ export function NameDialog({ operation, onClose, onError }: NameDialogProps) {
       <form className="form-stack" onSubmit={(event) => void submit(event)}>
         <label>
           {operation.label}
-          <input
-            autoFocus
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
+          <input autoFocus value={name} onChange={(event) => setName(event.target.value)} />
         </label>
         <div className="dialog-actions">
           <button type="button" className="secondary-button" onClick={onClose}>
             Cancel
           </button>
-          <button
-            className="primary-button"
-            disabled={busy || !name.trim()}
-            type="submit"
-          >
+          <button className="primary-button" disabled={busy || !name.trim()} type="submit">
             {busy ? 'Saving…' : 'Save'}
           </button>
         </div>

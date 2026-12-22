@@ -4,7 +4,9 @@ import path from 'node:path';
 
 export class CorruptStoreError extends Error {
   constructor(filePath: string, cause: unknown) {
-    super(`The local data file is invalid: ${path.basename(filePath)}. It was left unchanged.`, { cause });
+    super(`The local data file is invalid: ${path.basename(filePath)}. It was left unchanged.`, {
+      cause,
+    });
     this.name = 'CorruptStoreError';
   }
 }

@@ -8,7 +8,10 @@ describe('OnePasswordSdkProvider', () => {
     const resolve = vi.fn().mockResolvedValueOnce('first').mockResolvedValueOnce('second');
     const factory = vi.fn<OnePasswordClientFactory>().mockResolvedValue(clientWith(resolve));
     const provider = new OnePasswordSdkProvider(async () => 'Personal', factory);
-    await expect(provider.isAvailable()).resolves.toMatchObject({ available: true, configured: true });
+    await expect(provider.isAvailable()).resolves.toMatchObject({
+      available: true,
+      configured: true,
+    });
     await expect(provider.resolve('op://Vault/Item/token')).resolves.toBe('first');
     await expect(provider.resolve('op://Vault/Item/token')).resolves.toBe('second');
     expect(factory).toHaveBeenCalledTimes(1);
@@ -19,7 +22,10 @@ describe('OnePasswordSdkProvider', () => {
   it('reports missing account configuration before SDK initialization', async () => {
     const factory = vi.fn<OnePasswordClientFactory>();
     const provider = new OnePasswordSdkProvider(async () => '', factory);
-    await expect(provider.isAvailable()).resolves.toMatchObject({ available: false, configured: false });
+    await expect(provider.isAvailable()).resolves.toMatchObject({
+      available: false,
+      configured: false,
+    });
     await expect(provider.resolve('op://Vault/Item/token')).rejects.toThrow('account name or UUID');
     expect(factory).not.toHaveBeenCalled();
   });
@@ -37,15 +43,23 @@ describe('OnePasswordSdkProvider', () => {
     [new Error('session expired'), 'locked or expired'],
     [new Error('other SDK failure containing resolved-value-DO_NOT_EXPOSE'), 'could not resolve'],
   ])('redacts and maps SDK failures', async (failure, expected) => {
-    const provider = new OnePasswordSdkProvider(async () => 'Personal', vi.fn().mockResolvedValue(clientWith(vi.fn().mockRejectedValue(failure))));
+    const provider = new OnePasswordSdkProvider(
+      async () => 'Personal',
+      vi.fn().mockResolvedValue(clientWith(vi.fn().mockRejectedValue(failure))),
+    );
     let message = '';
-    try { await provider.resolve('op://Vault/Item/token'); } catch (error) { message = (error as Error).message; }
+    try {
+      await provider.resolve('op://Vault/Item/token');
+    } catch (error) {
+      message = (error as Error).message;
+    }
     expect(message).toContain(expected);
     expect(message).not.toContain('DO_NOT_EXPOSE');
   });
 
   it('allows retry after initialization failure and recreates a client when account changes', async () => {
-    const factory = vi.fn<OnePasswordClientFactory>()
+    const factory = vi
+      .fn<OnePasswordClientFactory>()
       .mockRejectedValueOnce(new Error('unavailable'))
       .mockResolvedValue(clientWith(vi.fn().mockResolvedValue('resolved')));
     let account = 'One';

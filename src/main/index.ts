@@ -32,9 +32,16 @@ function createWindow(store: WorkspaceStore): BrowserWindow {
   });
   const history = new BodyHistoryService(store);
   const registry = new SecretProviderRegistry();
-  registry.register(new OnePasswordSdkProvider(async () => (await store.settings.read()).onePasswordAccount));
+  registry.register(
+    new OnePasswordSdkProvider(async () => (await store.settings.read()).onePasswordAccount),
+  );
   if (process.env.RESTCLIENTUI_TEST_SECRETS === '1') {
-    registry.register({ id: 'test', label: 'Test provider', isAvailable: async () => ({ available: true, configured: true, message: 'Test provider' }), resolve: async (reference) => `resolved:${reference}` });
+    registry.register({
+      id: 'test',
+      label: 'Test provider',
+      isAvailable: async () => ({ available: true, configured: true, message: 'Test provider' }),
+      resolve: async (reference) => `resolved:${reference}`,
+    });
   }
   const requests = new RequestController(store, registry);
   registerIpc(window, store, history, registry, requests);
